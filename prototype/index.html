@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>足球战术板</title>
+<meta name="claude:search" content="一个可在网页上使用的足球战术板，可选五人制、七人制、八人制和十一人制球场。点开左侧设置栏选赛制、阵型和经典战术模板，并把排好的阵型存成“我的战术”、设为最爱；中间拖动球员和足球，画出跑位与传球箭头，也可以用画笔随手画来讨论；点开右侧球员名单分首发和替补，拖到场上球员身上即可换人，并可编辑号码、姓名、位置和备注。外观是竖向的绿色条纹草坪球场，类似教练用的磁性战术白板。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ea,#0e1611);--panel:light-dark(#ffffff,#17221a);--ink:light-dark(#122017,#e6efe7);--mute:light-dark(#56685b,#93a598);--line:light-dark(#d5ddd2,#29382d);--green:light-dark(#1f7a37,#3fae5c);--frame:#1b5428;--soft:light-dark(#e4ece1,#203026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:18px 28px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;max-width:1440px;margin:0 auto 14px}
+h1{font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;letter-spacing:.02em}
+header p{margin:0;color:var(--mute)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1440px;margin:0 auto;align-items:start}
+.app.L{grid-template-columns:290px minmax(0,1fr)}
+.app.R{grid-template-columns:minmax(0,1fr) 360px}
+.app.L.R{grid-template-columns:290px minmax(0,1fr) 360px}
+.app:not(.L) .side,.app:not(.R) .roster{display:none}
+.side,.roster{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto}
+.scrim{display:none}
+@media(max-width:1180px){
+ .app,.app.L,.app.R,.app.L.R{grid-template-columns:minmax(0,1fr)}
+ .app .side,.app .roster{display:block;position:fixed;top:0;bottom:0;max-height:none;width:min(360px,90vw);z-index:30;transition:transform .2s;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+ .app .side{left:0;border-radius:0 16px 16px 0;transform:translateX(-105%);padding-left:calc(18px + env(safe-area-inset-left,0px))}
+ .app .roster{right:0;border-radius:16px 0 0 16px;transform:translateX(105%);padding-right:calc(18px + env(safe-area-inset-right,0px))}
+ .app.L .side,.app.R .roster{transform:none}
+ .app.L .scrim,.app.R .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:25}
+}
+@media(prefers-reduced-motion:reduce){.side,.roster{transition:none!important}}
+.stage{max-width:900px;width:100%;justify-self:center}
+.stage{background:var(--frame);border-radius:16px;padding:10px 12px 12px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}
+.bar button[aria-pressed=true]{background:#fff;color:var(--frame);border-color:#fff}
+.bar .sp{flex:1}
+svg#pitch{display:block;width:100%;height:auto;max-height:calc(100dvh - 200px);touch-action:none;user-select:none;-webkit-user-select:none}
+svg#pitch.draw{cursor:crosshair}
+svg#pitch.move [data-k]{cursor:grab}
+svg#pitch.move [data-l]{cursor:pointer}
+.tgt circle:nth-child(2){stroke:#ffd23f}
+.hint{color:#cfe6d3;font-size:13px;margin:0;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 18px 18px}
+.panel section{padding-top:14px}
+.panel section+section{border-top:1px solid var(--line);margin-top:14px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:14px;font-weight:700;margin:0 0 10px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:15px}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.seg button{flex:1 1 0;padding:0 8px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.row button{flex:1 1 auto}
+:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:15px}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px;width:60%}
+label.chk{justify-content:flex-start}
+label.chk input{width:22px;height:22px;accent-color:var(--green)}
+input[type=color]{width:60%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:4px}
+#tn{width:62%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
+#tac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#tac button{text-align:start;padding:8px 12px;line-height:1.3}
+#tac small{display:block;color:var(--mute);font-size:13px}
+#tac button[aria-pressed=true] small{color:#e4f5e8}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.list{display:grid;gap:6px}
+.pr{display:grid;grid-template-columns:40px 76px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pr .nm{grid-column:3/5}.pr .ps{grid-column:2/3}.pr .nt{grid-column:3/5}
+.pr.b .nm{grid-column:3/4}
+.grip{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif;cursor:grab;touch-action:none;user-select:none}
+.pr input,.pr select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 8px;font-size:16px;width:100%}
+.pr input[type=number]{text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px}
+.del{min-height:40px;padding:0 10px;font-size:14px}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font:700 19px "Barlow Condensed",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.grip.on{outline:3px solid #ffd23f;outline-offset:2px}
+svg#pitch.pen{cursor:crosshair}
+.pf{display:flex;gap:6px}.pf input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
+.pf button{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+#plans{display:grid;gap:8px;margin-top:8px}
+.pl{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center}
+.pl input{min-height:40px;border-radius:8px;border:1px solid transparent;background:transparent;padding:0 6px;font-size:16px;font-weight:700;width:100%}
+.pl input:hover,.pl input:focus{border-color:var(--line);background:var(--soft)}
+.star{padding:0;font-size:22px;color:var(--mute);background:transparent;border-color:transparent}
+.star[aria-pressed=true]{background:transparent;border-color:transparent;color:#e0a800}
+.pb{grid-column:1/3;display:flex;gap:6px}.pb button{flex:1;min-height:38px;font-size:14px;padding:0 6px}
+.pb .warn{background:#c8352e;border-color:#c8352e;color:#fff}
+.meta{grid-column:1/3;font-size:13px;color:var(--mute);padding-left:4px}
+</style>
+</head>
+<body>
+
+<div class="band">
+<header><h1>足球战术板</h1><p>排兵布阵，画跑位和传球，从名单拖人上场。</p></header>
+<div class="app" id="app">
+ <div class="scrim" id="scrim"></div>
+ <aside class="panel side" id="side" aria-label="设置">
+  <section><div class="ph"><h2>我的战术</h2><button id="hide" aria-label="收起设置">收起</button></div>
+   <div class="pf"><input id="pn" maxlength="20" placeholder="战术名称" aria-label="战术名称"><button id="psave">保存</button></div>
+   <label class="chk"><input type="checkbox" id="pfav"> 只看最爱</label>
+   <div id="plans"></div>
+  </section>
+  <section><h2>赛制</h2><div class="seg" id="fmt"></div></section>
+  <section><h2>经典战术（11人制）</h2><div class="seg" id="cat" style="margin-bottom:8px"></div><div id="tac"></div></section>
+  <section><h2>阵型</h2>
+   <label for="fh">我方阵型<select id="fh"></select></label>
+   <label for="fa">对手阵型<select id="fa"></select></label>
+   <label class="chk"><input type="checkbox" id="sa"> 显示对手</label>
+   <div class="row"><button id="rst">重置站位</button></div>
+  </section>
+  <section><h2>球衣颜色</h2>
+   <label for="ch">我方<input type="color" id="ch"></label>
+   <label for="ca">对手<input type="color" id="ca"></label>
+  </section>
+ </aside>
+ <div class="stage">
+  <div class="bar">
+   <button id="togL" aria-pressed="false">设置</button>
+   <span class="seg" id="tool"><button data-t="move">移动</button><button data-t="run">跑位</button><button data-t="pass">传球</button><button data-t="pen">画笔</button></span>
+   <button id="undo">撤销</button><button id="clr">清线</button><button id="clrS">擦画笔</button>
+   <span class="sp"></span>
+   <button id="togR" aria-pressed="false">名单</button>
+  </div>
+  <svg id="pitch" class="move" xmlns="http://www.w3.org/2000/svg"></svg>
+  <p class="hint" id="hint">移动模式：拖动球员和足球，点一下线条可删除。</p>
+ </div>
+ <aside class="panel roster" aria-label="球员名单">
+  <section><div class="ph"><h2>球员名单</h2><button id="hideR" aria-label="收起名单">收起</button></div>
+   <div class="seg" id="tab"><button data-s="h">我方</button><button data-s="a">对手</button></div>
+   <label for="tn">球队名称<input id="tn" maxlength="16"></label>
+   <p class="note">按住圆形号码拖到场上球员身上即可换人；也可以先点号码，再点场上球员。</p>
+   <div class="grp">首发</div><div class="list" id="start"></div>
+   <div class="grp">替补<button id="add" class="del">添加替补</button></div><div class="list" id="bench"></div>
+  </section>
+ </aside>
+</div>
+</div>
+
+<script>
+{
+const FMT={
+ '5':{label:'5人制',W:20,L:40,goal:3,futsal:1,area:6,spot:6,circle:3,subs:3,forms:['1-2-1','2-2','3-1','2-1-1']},
+ '7':{label:'7人制',W:36,L:55,goal:5,box:[22,9],six:[10,3],spot:8,circle:6,subs:3,forms:['2-3-1','3-2-1','3-1-2','2-1-2-1']},
+ '8':{label:'8人制',W:45,L:65,goal:6,box:[26,11],six:[12,4],spot:9,circle:7,subs:4,forms:['3-3-1','3-2-2','2-3-2','3-1-3']},
+ '11':{label:'11人制',W:68,L:105,goal:7.32,box:[40.32,16.5],six:[18.32,5.5],spot:11,circle:9.15,subs:5,forms:['4-3-3','4-4-2','4-2-3-1','3-5-2','5-3-2','4-1-4-1']}
+};
+const GK={h:'#f2c230',a:'#5fd0c4'},KEY='tactics-board-v3';
+const POS=['门将','后卫','中场','前锋'];
+const L_=(t,x1,y1,x2,y2)=>({t,x1,y1,x2,y2});
+const CATS=[['build','组织推进'],['attack','进攻手段'],['defend','防守转换']];
+let cat='build';
+const TAC=[
+ {id:'442',cat:'build',name:'4-4-2 平行站位',sub:'Flat 4-4-2',form:'4-4-2',ball:[.5,.5],lines:[],tip:'两条四人线保持紧凑，双前锋一前一后。'},
+ {id:'outback',cat:'build',name:'后场组织出球',sub:'Playing out from the back',form:'4-3-3',ys:[.86,.7,.5],at:{2:[.28,.9],3:[.72,.9],6:[.5,.8],1:[.06,.72],4:[.94,.72]},ball:[.5,.93],lines:[L_('pass',.5,.94,.7,.89),L_('pass',.7,.89,.5,.81),L_('pass',.5,.79,.92,.73),L_('run',.8,.5,.82,.32)],tip:'中卫拉开，后腰回撤接应，用短传吸引对手逼抢后一层层推进。'},
+ {id:'route1',cat:'build',name:'长传冲吊',sub:'Route One',form:'4-4-2',ball:[.5,.93],lines:[L_('pass',.5,.94,.62,.38),L_('run',.65,.56,.63,.4),L_('pass',.62,.37,.5,.27),L_('run',.35,.56,.48,.25),L_('run',.373,.69,.45,.45)],tip:'门将或中卫直接长传找高大中锋争第一点，另一名前锋和中场抢第二落点。'},
+ {id:'invfb',cat:'build',name:'内收边后卫',sub:'Inverted full-back',form:'4-3-3',ys:[.75,.6,.38],ball:[.62,.74],lines:[L_('run',.88,.75,.6,.63),L_('pass',.627,.75,.6,.62),L_('run',.5,.6,.45,.45),L_('pass',.6,.61,.86,.4)],tip:'右后卫持球时内收到后腰位置，中路多一人；边锋拉宽保持宽度。'},
+ {id:'through',cat:'build',name:'中路渗透',sub:'Short passing & through ball',form:'4-2-3-1',ball:[.37,.72],lines:[L_('pass',.35,.733,.5,.66),L_('pass',.5,.647,.56,.3),L_('run',.5,.56,.56,.28),L_('run',.2,.647,.36,.36),L_('run',.8,.647,.66,.4)],tip:'后腰找前腰，前腰直塞中锋身后，两侧前卫内收接应。'},
+ {id:'wing',cat:'attack',name:'两翼齐飞',sub:'Wing play & crosses',form:'4-4-2',ball:[.39,.665],lines:[L_('pass',.373,.69,.1,.26),L_('run',.12,.69,.1,.24),L_('run',.88,.69,.9,.24),L_('pass',.1,.24,.45,.12),L_('run',.35,.56,.43,.13),L_('run',.65,.56,.62,.1)],tip:'边前卫沿边线推进后传中，双前锋包抄前后点。'},
+ {id:'overlap',cat:'attack',name:'边后卫前插',sub:'Overlapping full-back',form:'4-3-3',ball:[.79,.665],lines:[L_('run',.88,.8,.92,.3),L_('run',.8,.56,.64,.36),L_('pass',.8,.67,.92,.33),L_('pass',.92,.3,.5,.14),L_('run',.5,.56,.48,.15)],tip:'边锋内切拉开边路，右后卫从身后套上接球传中。'},
+ {id:'cutback',cat:'attack',name:'倒三角回传',sub:'Cut-back',form:'4-3-3',ys:[.6,.45,.25],ball:[.8,.24],lines:[L_('run',.8,.25,.84,.08),L_('run',.5,.25,.56,.05),L_('run',.2,.25,.38,.07),L_('run',.8,.45,.53,.18),L_('pass',.84,.08,.52,.17)],tip:'边锋突破到底线，不高吊，贴地回传给点球点附近后插上的队友；中锋冲前点带走中卫。'},
+ {id:'third',cat:'attack',name:'第三人跑动',sub:'Third-man run',form:'4-3-3',ys:[.72,.58,.4],at:{9:[.5,.44]},ball:[.5,.56],lines:[L_('pass',.5,.58,.5,.46),L_('run',.8,.58,.66,.25),L_('pass',.5,.43,.65,.27)],tip:'A 传给回撤的 B 吸引防守，C 提前前插，B 一脚出球给 C，破解密集防守。'},
+ {id:'overload',cat:'attack',name:'强侧超载',sub:'Overload to isolate',form:'4-3-3',ys:[.72,.55,.35],at:{1:[.08,.52],5:[.22,.46],6:[.36,.5],8:[.12,.3],9:[.3,.32],10:[.92,.34]},ball:[.34,.48],lines:[L_('pass',.08,.52,.21,.47),L_('pass',.35,.49,.9,.33),L_('run',.92,.34,.85,.14)],tip:'先在左路堆人吸引防守，再大范围转移给右路边锋一对一单打。'},
+ {id:'false9',cat:'attack',name:'伪九号',sub:'False nine',form:'4-3-3',ys:[.75,.58,.38],ball:[.5,.57],lines:[L_('run',.5,.38,.5,.52),L_('run',.2,.38,.38,.15),L_('run',.8,.38,.62,.15),L_('pass',.5,.52,.61,.17)],tip:'中锋回撤到中场拿球，把对方中卫带离位置，两翼边锋斜插身后。'},
+ {id:'press',cat:'defend',name:'高位逼抢',sub:'High press / Counter-press',form:'4-3-3',ys:[.66,.52,.38],ball:[.45,.12],lines:[L_('run',.2,.38,.28,.18),L_('run',.5,.38,.5,.14),L_('run',.8,.38,.72,.18),L_('run',.5,.52,.5,.32)],tip:'防线压上，三前锋封堵出球线路；丢球后 5 秒内就地反抢。'},
+ {id:'trap',cat:'defend',name:'压迫陷阱',sub:'Pressing trap',form:'4-3-3',ys:[.66,.5,.36],ball:[.37,.19],lines:[L_('pass',.37,.18,.12,.21),L_('run',.5,.36,.38,.2),L_('run',.2,.36,.13,.25),L_('run',.2,.5,.18,.32),L_('run',.12,.66,.1,.44)],tip:'故意放空对方边后卫，球一传过去，前锋封回传、边锋上抢、中场和边后卫包夹。'},
+ {id:'lowblock',cat:'defend',name:'低位防守',sub:'Low block',form:'4-4-2',ys:[.88,.79,.66],at:{1:[.25,.88],2:[.42,.88],3:[.58,.88],4:[.75,.88],5:[.22,.79],6:[.41,.79],7:[.59,.79],8:[.78,.79],9:[.42,.66],10:[.58,.66]},ball:[.5,.42],lines:[],tip:'全队退到禁区前沿，两条四人线收窄、间距保持约 10 米，不给身后和肋部空间。'},
+ {id:'counter',cat:'defend',name:'防守反击',sub:'Counter-attack',form:'4-4-2',ys:[.86,.76,.62],ball:[.6,.74],lines:[L_('pass',.627,.76,.7,.3),L_('run',.65,.62,.72,.28),L_('run',.35,.62,.42,.2),L_('run',.88,.76,.88,.4)],tip:'整体后撤压缩空间，断球后直塞前锋身后。'}
+];
+const $=s=>document.querySelector(s),svg=$('#pitch'),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state,tool='move',tab='h',tac='',hist=[],drag=null,draft=null,sub=null,picked=null,sketch=[],stroke=null,plans=[],delArm=null;
+const PKEY='tactics-plans-v1';
+
+function layout(form,ys){
+ const rows=form.split('-').map(Number),k=rows.length,out=[{x:.5,y:.955,pos:'门将'}];
+ rows.forEach((n,i)=>{const y=ys?.[i]??(k>1?.82-i*.26/(k-1):.7),span=Math.min(.76,.3*(n-1)),pos=i===0?'后卫':i===k-1?'前锋':'中场';
+  for(let j=0;j<n;j++)out.push({x:n>1?.5-span/2+j*span/(n-1):.5,y,pos})});
+ return out;
+}
+function side(s,form,prev=[],ys){
+ return layout(form,ys).map((p,i)=>({num:prev[i]?.num??i+1,name:prev[i]?.name??'',pos:prev[i]?.pos??p.pos,note:prev[i]?.note??'',x:s==='h'?p.x:1-p.x,y:s==='h'?p.y:1-p.y}));
+}
+function refit(s,form,ys){
+ const all=state[s].map(({num,name,pos,note})=>({num,name,pos,note})),n=layout(form).length,b=state.bench[s];
+ if(all.length>n)b.unshift(...all.splice(n));
+ while(all.length<n&&b.length)all.push(b.shift());
+ state[s]=side(s,form,all,ys);
+}
+const NOTES={1:'能打边后卫，也能踢中卫',4:'左脚传中好，体能足',6:'抢断积极，适合后腰',9:'头球好，背身能力强',10:'速度快，适合打身后'};
+const SUBS=['门将','后卫','中场','中场','前锋'];
+function fresh(){
+ const f='11',c=FMT[f],h=side('h',c.forms[0]);
+ h.forEach((p,i)=>{p.note=NOTES[i]||''});
+ const bench=s=>SUBS.map((pos,i)=>({num:12+i,name:'',pos,note:''}));
+ return{fmt:f,form:{h:c.forms[0],a:c.forms[1]},away:true,h,a:side('a',c.forms[1]),bench:{h:bench('h'),a:bench('a')},ball:{x:.5,y:.5},
+  lines:[L_('run',.15,.56,.2,.3),L_('pass',.5,.56,.16,.36)],col:{h:'#d7263d',a:'#1b5fd1'},team:{h:'我的球队',a:'对手'}};
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const push=()=>{hist.push(JSON.stringify(state));if(hist.length>60)hist.shift()};
+const ink=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#111':'#fff'};
+
+function markings(c){
+ const{W,L}=c,sw=L*.004,n=c.futsal?8:12;
+ let g='';
+ for(let i=0;i<n;i++)g+=`<rect x="0" y="${i*L/n}" width="${W}" height="${L/n}" fill="${i%2?'#2b8140':'#33924b'}"/>`;
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="${L*.005}" fill="#fff" stroke="none"/>`;
+ let m=`<rect x="0" y="0" width="${W}" height="${L}"/><line x1="0" y1="${L/2}" x2="${W}" y2="${L/2}"/><circle cx="${W/2}" cy="${L/2}" r="${c.circle}"/>`+dot(W/2,L/2);
+ const r=L*.012;
+ m+=`<path d="M0 ${r}A${r} ${r} 0 0 0 ${r} 0M${W-r} 0A${r} ${r} 0 0 0 ${W} ${r}M${r} ${L}A${r} ${r} 0 0 0 0 ${L-r}M${W} ${L-r}A${r} ${r} 0 0 0 ${W-r} ${L}"/>`;
+ for(const top of[1,0]){
+  const Y=d=>top?d:L-d,sweep=top?0:1;
+  if(c.futsal){
+   const a=c.area,x1=W/2-c.goal/2,x2=W/2+c.goal/2;
+   m+=`<path d="M${x1-a} ${Y(0)}A${a} ${a} 0 0 ${sweep} ${x1} ${Y(a)}L${x2} ${Y(a)}A${a} ${a} 0 0 ${sweep} ${x2+a} ${Y(0)}"/>`+dot(W/2,Y(c.spot))+dot(W/2,Y(10));
+  }else{
+   const[bw,bd]=c.box,[sw6,sd]=c.six;
+   m+=`<rect x="${W/2-bw/2}" y="${top?0:L-bd}" width="${bw}" height="${bd}"/><rect x="${W/2-sw6/2}" y="${top?0:L-sd}" width="${sw6}" height="${sd}"/>`+dot(W/2,Y(c.spot));
+   const dy=bd-c.spot,rr=c.circle;
+   if(rr>dy){const dx=Math.sqrt(rr*rr-dy*dy);m+=`<path d="M${W/2-dx} ${Y(bd)}A${rr} ${rr} 0 0 ${sweep} ${W/2+dx} ${Y(bd)}"/>`}
+  }
+  const gd=L*.018;
+  m+=`<rect x="${W/2-c.goal/2}" y="${top?-gd:L}" width="${c.goal}" height="${gd}" fill="rgba(255,255,255,.25)"/>`;
+ }
+ return g+`<g stroke="#fff" stroke-opacity=".9" stroke-width="${sw}" fill="none">${m}</g>`;
+}
+function renderAll(){
+ const c=FMT[state.fmt],{W,L}=c,mg=L*.045;
+ svg.setAttribute('viewBox',`${-mg} ${-mg} ${W+2*mg} ${L+2*mg}`);
+ const mk=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`;
+ svg.innerHTML=`<defs>${mk('mrun','#fff')}${mk('mpass','#ffd23f')}</defs>${markings(c)}<g id="ln"></g><g id="pl"></g><g id="sk" pointer-events="none"></g>`;
+ drawLines();drawPlayers();drawSketch();
+}
+function drawSketch(){
+ const{W,L}=FMT[state.fmt];
+ $('#sk').innerHTML=sketch.map(s=>`<path d="M${s.map(p=>`${(p.x*W).toFixed(2)} ${(p.y*L).toFixed(2)}`).join('L')}" fill="none" stroke="#ff5c8a" stroke-width="${L*.007}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+}
+function lineSvg(l,i){
+ const{W,L}=FMT[state.fmt],sw=L*.007,run=l.t==='run';
+ const a=`x1="${l.x1*W}" y1="${l.y1*L}" x2="${l.x2*W}" y2="${l.y2*L}"`;
+ return`<g ${i>=0?`data-l="${i}"`:''}><line ${a} stroke="transparent" stroke-width="${sw*6}"/><line ${a} stroke="${run?'#fff':'#ffd23f'}" stroke-width="${sw}" stroke-linecap="round" ${run?'':`stroke-dasharray="${sw*2.4} ${sw*1.8}"`} marker-end="url(#m${l.t})"/></g>`;
+}
+function drawLines(){$('#ln').innerHTML=state.lines.map(lineSvg).join('')+(draft?lineSvg(draft,-1):'')}
+function drawPlayers(){
+ const{W,L}=FMT[state.fmt],r=L*.024;
+ const one=(p,s,i)=>{
+  const fill=i?state.col[s]:GK[s],t=ink(fill);
+  return`<g data-k="${s}${i}" transform="translate(${p.x*W} ${p.y*L})">${p.note?`<title>${esc(p.note)}</title>`:''}<circle r="${r*1.05}" cy="${r*.18}" fill="rgba(0,0,0,.28)"/><circle r="${r}" fill="${fill}" stroke="#fff" stroke-width="${r*.14}"/><text text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${r*1.15}" fill="${t}">${esc(p.num)}</text>${p.name?`<text y="${r*2}" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="${r*.78}" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="${r*.2}" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`;
+ };
+ const tm=(txt,y)=>`<text x="${-L*.035}" y="${y}" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="${L*.024}" fill="#fff" fill-opacity=".8" dominant-baseline="central">${esc(txt)}</text>`;
+ let h=tm(state.team.h,L+L*.03)+(state.away?tm(state.team.a,-L*.03)+state.a.map((p,i)=>one(p,'a',i)).join(''):'')+state.h.map((p,i)=>one(p,'h',i)).join('');
+ h+=`<g data-k="ball" transform="translate(${state.ball.x*W} ${state.ball.y*L})"><circle r="${r*.55}" fill="#fff" stroke="#111" stroke-width="${r*.09}"/><circle r="${r*.2}" fill="#111"/></g>`;
+ $('#pl').innerHTML=h;
+}
+const opts=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
+function rows(arr,grp){
+ return arr.map((p,i)=>{const bg=grp==='s'&&!i?GK[tab]:state.col[tab],id=`${grp}-${tab}-${i}`;
+  return`<div class="pr ${grp==='b'?'b':''}"><span class="grip" data-g="${grp}" data-i="${i}" style="background:${bg};color:${ink(bg)}" title="拖到场上换人">${esc(p.num)}</span><input type="number" inputmode="numeric" id="n-${id}" data-g="${grp}" data-i="${i}" data-f="num" value="${esc(p.num)}" aria-label="号码"><input class="nm" id="m-${id}" data-g="${grp}" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="姓名" aria-label="姓名">${grp==='b'?`<button class="del" data-del="${i}" aria-label="删除替补">删除</button>`:''}<select class="ps" id="p-${id}" data-g="${grp}" data-i="${i}" data-f="pos" aria-label="位置">${opts(POS,p.pos)}</select><input class="nt" id="r-${id}" data-g="${grp}" data-i="${i}" data-f="note" value="${esc(p.note)}" placeholder="备注：适合什么、特点" maxlength="40" aria-label="备注"></div>`}).join('');
+}
+function list(){
+ $('#tn').value=state.team[tab];
+ $('#start').innerHTML=rows(state[tab],'s');
+ $('#bench').innerHTML=state.bench[tab].length?rows(state.bench[tab],'b'):'<p class="note">还没有替补。</p>';
+}
+function controls(){
+ const c=FMT[state.fmt];
+ $('#fmt').innerHTML=Object.keys(FMT).map(k=>`<button data-f="${k}" aria-pressed="${k===state.fmt}">${FMT[k].label}</button>`).join('');
+ $('#cat').innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
+ $('#tac').innerHTML=TAC.filter(t=>t.cat===cat).map(t=>`<button data-c="${t.id}" aria-pressed="${t.id===tac}">${t.name}<small>${t.sub}</small></button>`).join('');
+ for(const s of['h','a'])$('#f'+s).innerHTML=c.forms.map(f=>`<option ${f===state.form[s]?'selected':''}>${f}</option>`).join('');
+ $('#fa').disabled=!state.away;$('#sa').checked=state.away;
+ $('#ch').value=state.col.h;$('#ca').value=state.col.a;
+ document.querySelectorAll('#tool button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
+ document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tab));
+}
+const full=()=>{renderAll();controls();list();save()};
+
+/* pitch dragging and drawing */
+const obj=k=>k==='ball'?state.ball:state[k[0]][+k.slice(1)];
+const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),{W,L}=FMT[state.fmt];return{x:p.x/W,y:p.y/L}};
+const clamp=v=>Math.max(-.03,Math.min(1.03,v));
+svg.addEventListener('pointerdown',e=>{
+ const p=pt(e);
+ if(tool==='move'){
+  const l=e.target.closest('[data-l]');
+  if(l){push();state.lines.splice(+l.dataset.l,1);drawLines();save();return}
+  const t=e.target.closest('[data-k]');if(!t)return;
+  if(picked){if(t.dataset.k[0]===tab)doSwap(picked,obj(t.dataset.k));picked=null;list();e.preventDefault();return}
+  push();const o=obj(t.dataset.k);drag={el:t,o,dx:o.x-p.x,dy:o.y-p.y};t.parentNode.appendChild(t);
+ }else if(tool==='pen'){stroke=[p];sketch.push(stroke);drawSketch()}
+ else draft={t:tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+ svg.setPointerCapture(e.pointerId);e.preventDefault();
+});
+svg.addEventListener('pointermove',e=>{
+ if(stroke){stroke.push(pt(e));drawSketch();return}
+ if(!drag&&!draft)return;
+ const p=pt(e),{W,L}=FMT[state.fmt];
+ if(drag){drag.o.x=clamp(p.x+drag.dx);drag.o.y=clamp(p.y+drag.dy);drag.el.setAttribute('transform',`translate(${drag.o.x*W} ${drag.o.y*L})`)}
+ else{draft.x2=clamp(p.x);draft.y2=clamp(p.y);drawLines()}
+});
+const end=()=>{
+ stroke=null;
+ if(drag){drag=null;save()}
+ if(draft){const{W,L}=FMT[state.fmt],d=Math.hypot((draft.x2-draft.x1)*W,(draft.y2-draft.y1)*L);
+  if(d>L*.03){push();state.lines.push(draft);save()}draft=null;drawLines()}
+};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+
+/* roster → pitch substitution */
+const ID=['num','name','pos','note'];
+const swap=(a,b)=>ID.forEach(k=>{[a[k],b[k]]=[b[k],a[k]]});
+const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#pl [data-k]');return el&&el.dataset.k[0]===tab?el:null};
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.grip');if(!g)return;
+ e.preventDefault();const src=(g.dataset.g==='s'?state[tab]:state.bench[tab])[+g.dataset.i];
+ const gh=document.createElement('div');gh.className='ghost';gh.textContent=src.num;gh.style.background=g.style.background;gh.style.color=g.style.color;
+ gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';document.body.appendChild(gh);
+ gh.hidden=true;sub={src,gh,tgt:null,x:e.clientX,y:e.clientY,el:g};
+});
+function doSwap(src,dst){
+ if(dst===src)return;push();swap(src,dst);
+ $('#hint').textContent=`换人：${src.name||('#'+src.num)} 下，${dst.name||('#'+dst.num)} 上。`;drawPlayers();save();
+}
+document.addEventListener('pointermove',e=>{
+ if(!sub)return;if(Math.hypot(e.clientX-sub.x,e.clientY-sub.y)>6)sub.gh.hidden=false;sub.gh.style.left=e.clientX+'px';sub.gh.style.top=e.clientY+'px';
+ const t=hit(e);if(t!==sub.tgt){sub.tgt?.classList.remove('tgt');t?.classList.add('tgt');sub.tgt=t}
+});
+const subEnd=e=>{
+ if(!sub)return;const t=sub.tgt,tap=sub.gh.hidden;sub.gh.remove();t?.classList.remove('tgt');
+ if(t){doSwap(sub.src,obj(t.dataset.k));list()}
+ else if(tap){picked=picked===sub.src?null:sub.src;document.querySelectorAll('.grip.on').forEach(x=>x.classList.remove('on'));
+  if(picked){sub.el.classList.add('on');$('#hint').textContent=`已选 #${picked.num}，点场上球员完成换人。`;if(narrow()){setPanel('R',false);svg.scrollIntoView({behavior:'smooth',block:'center'})}}}
+ sub=null;
+};
+document.addEventListener('pointerup',subEnd);document.addEventListener('pointercancel',subEnd);
+
+/* settings */
+const narrow=()=>matchMedia('(max-width:1180px)').matches;
+function setPanel(k,on){
+ if(on&&narrow())app.classList.remove(k==='L'?'R':'L');
+ app.classList.toggle(k,on);
+ $('#togL').setAttribute('aria-pressed',app.classList.contains('L'));$('#togR').setAttribute('aria-pressed',app.classList.contains('R'));
+}
+$('#togL').addEventListener('click',()=>setPanel('L',!app.classList.contains('L')));
+$('#togR').addEventListener('click',()=>setPanel('R',!app.classList.contains('R')));
+$('#hide').addEventListener('click',()=>setPanel('L',false));
+$('#hideR').addEventListener('click',()=>setPanel('R',false));
+$('#scrim').addEventListener('click',()=>{setPanel('L',false);setPanel('R',false)});
+$('#fmt').addEventListener('click',e=>{
+ const f=e.target.closest('button')?.dataset.f;if(!f||f===state.fmt)return;
+ push();const c=FMT[f];state.fmt=f;state.form={h:c.forms[0],a:c.forms[1]};tac='';
+ refit('h',state.form.h);refit('a',state.form.a);state.ball={x:.5,y:.5};state.lines=[];full();
+});
+for(const s of['h','a'])$('#f'+s).addEventListener('change',e=>{push();state.form[s]=e.target.value;refit(s,e.target.value);renderAll();save()});
+$('#sa').addEventListener('change',e=>{push();state.away=e.target.checked;controls();drawPlayers();save()});
+$('#tac').addEventListener('click',e=>{
+ const t=TAC.find(x=>x.id===e.target.closest('button')?.dataset.c);if(!t)return;
+ push();tac=t.id;
+ if(state.fmt!=='11'){state.fmt='11';state.form.a=FMT['11'].forms[1];refit('a',state.form.a)}
+ state.form.h=t.form;refit('h',t.form,t.ys);
+ for(const[i,[x,y]]of Object.entries(t.at||{}))Object.assign(state.h[i],{x,y});
+ state.ball={x:t.ball[0],y:t.ball[1]};state.lines=t.lines.map(l=>({...l}));
+ $('#hint').textContent=t.name+'：'+t.tip;full();
+});
+$('#cat').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.cat;if(k){cat=k;controls()}});
+$('#tool').addEventListener('click',e=>{
+ const t=e.target.closest('button')?.dataset.t;if(!t)return;tool=t;svg.setAttribute('class',t==='move'?'move':t==='pen'?'pen':'draw');
+ $('#hint').textContent={move:'移动模式：拖动球员和足球，点一下线条可删除。',run:'跑位线：在球场上拖出白色实线箭头。',pass:'传球线：在球场上拖出黄色虚线箭头。',pen:'画笔：随手画给大家讨论，不会保存；用“擦画笔”清掉。'}[t];controls();
+});
+$('#clrS').addEventListener('click',()=>{sketch=[];drawSketch()});
+
+/* saved tactics */
+const loadPlans=()=>{try{plans=JSON.parse(localStorage.getItem(PKEY))||[]}catch{plans=[]}};
+const savePlans=()=>{try{localStorage.setItem(PKEY,JSON.stringify(plans))}catch{}};
+const snap=()=>JSON.parse(JSON.stringify(state));
+const fmtTime=t=>{const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function renderPlans(){
+ const only=$('#pfav').checked;
+ const arr=plans.filter(p=>!only||p.fav).sort((a,b)=>(b.fav-a.fav)||(b.ts-a.ts));
+ $('#pn').placeholder=`战术${plans.length+1}`;
+ $('#plans').innerHTML=arr.length?arr.map(p=>`<div class="pl"><button class="star" data-fav="${p.id}" aria-pressed="${!!p.fav}" aria-label="设为最爱">${p.fav?'★':'☆'}</button><input data-rn="${p.id}" id="rn-${p.id}" value="${esc(p.name)}" maxlength="20" aria-label="战术名称"><div class="meta">${FMT[p.data.fmt]?.label||''} · ${esc(p.data.form.h)} · ${fmtTime(p.ts)}</div><div class="pb"><button data-load="${p.id}">载入</button><button data-upd="${p.id}" title="用当前画面覆盖">覆盖</button><button data-delp="${p.id}" class="${delArm===p.id?'warn':''}">${delArm===p.id?'确认删除':'删除'}</button></div></div>`).join('')
+  :`<p class="note">${only?'还没有设为最爱的战术。':'还没有保存的战术。排好阵型后，取个名字按“保存”。'}</p>`;
+}
+$('#psave').addEventListener('click',()=>{
+ const name=$('#pn').value.trim()||`战术${plans.length+1}`;
+ plans.push({id:Date.now().toString(36),name,fav:false,ts:Date.now(),data:snap()});
+ $('#pn').value='';savePlans();renderPlans();$('#hint').textContent=`已保存「${name}」。`;
+});
+$('#pfav').addEventListener('change',renderPlans);
+$('#plans').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const id=b.dataset.fav||b.dataset.load||b.dataset.upd||b.dataset.delp,p=plans.find(x=>x.id===id);if(!p)return;
+ if(b.dataset.fav){p.fav=!p.fav}
+ else if(b.dataset.load){push();state=JSON.parse(JSON.stringify(p.data));tac='';full();$('#hint').textContent=`已载入「${p.name}」。`;if(narrow())setPanel('L',false)}
+ else if(b.dataset.upd){p.data=snap();p.ts=Date.now();$('#hint').textContent=`已用当前画面覆盖「${p.name}」。`}
+ else if(b.dataset.delp){if(delArm!==id){delArm=id;renderPlans();return}plans=plans.filter(x=>x.id!==id);$('#hint').textContent=`已删除「${p.name}」。`}
+ delArm=null;savePlans();renderPlans();
+});
+$('#plans').addEventListener('change',e=>{const id=e.target.dataset.rn,p=plans.find(x=>x.id===id);if(p){p.name=e.target.value.trim()||p.name;savePlans();renderPlans()}});
+$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){state=JSON.parse(h);full()}});
+$('#clr').addEventListener('click',()=>{if(!state.lines.length)return;push();state.lines=[];drawLines();save()});
+$('#rst').addEventListener('click',()=>{push();state.h=side('h',state.form.h,state.h);state.a=side('a',state.form.a,state.a);state.ball={x:.5,y:.5};drawPlayers();save()});
+for(const s of['h','a'])$('#c'+s).addEventListener('input',e=>{state.col[s]=e.target.value;drawPlayers();if(tab===s)list();save()});
+$('#tab').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(!s)return;tab=s;controls();list()});
+$('#tn').addEventListener('input',e=>{state.team[tab]=e.target.value;drawPlayers();save()});
+for(const id of['#start','#bench']){
+ $(id).addEventListener('input',e=>{const{g,i,f}=e.target.dataset;if(i==null||!f)return;const p=(g==='s'?state[tab]:state.bench[tab])[+i];
+  p[f]=e.target.value.slice(0,f==='note'?40:12);if(f==='num')e.target.parentNode.querySelector('.grip').textContent=p.num;drawPlayers();save()});
+}
+$('#bench').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;push();state.bench[tab].splice(+d.dataset.del,1);list();save()});
+$('#add').addEventListener('click',()=>{push();const nums=[...state[tab],...state.bench[tab]].map(p=>+p.num||0);state.bench[tab].push({num:Math.max(0,...nums)+1,name:'',pos:'中场',note:''});list();save()});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();$('#undo').click()}
+ if(e.key==='Escape'&&narrow()){setPanel('L',false);setPanel('R',false)}
+});
+
+const start=d=>{
+ let s=d&&d.fmt?d:null;
+ if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ state=s&&FMT[s.fmt]&&s.h&&s.team&&s.bench?s:fresh();
+ window.claude?.hot?.snapshot?.(()=>state);
+ loadPlans();renderPlans();
+ full();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
