@@ -34,11 +34,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # 注意：enablement: true 在这里没用，GITHUB_TOKEN 没有创建 Pages 站点的
+      # 权限（Resource not accessible by integration），必须先手动开一次。
       - uses: actions/configure-pages@v5
-        with:
-          # 第一次跑时顺便把 Pages 开起来（Source 设为 GitHub Actions），
-          # 开不成就只能去 Settings → Pages 手动点。
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: prototype
