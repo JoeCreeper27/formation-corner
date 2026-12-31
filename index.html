@@ -146,12 +146,14 @@ svg#pitch.pen{cursor:crosshair}
  <div class="stage">
   <div class="bar">
    <button id="togL" aria-pressed="false">设置</button>
-   <button id="undo">撤销</button><button id="redo">重做</button><button id="clr">清线</button><button id="clrS" hidden>擦画笔</button><button id="zrst" hidden>复位视角</button>
    <span class="sp"></span>
    <button id="togR" aria-pressed="false">名单</button>
   </div>
   <div class="bar tools" id="tool" role="group" aria-label="画笔工具">
    <button data-t="move"><span class="lb">移动</span></button><button data-t="run"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#fff"/></svg><span class="lb">跑位</span></button><button data-t="pass"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.4 2.6"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#ffd23f"/></svg><span class="lb">传球</span></button><button data-t="pen"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 11c2.2-5.5 4-1 5.5-1S12 14 14 10s3.5-4.5 8-5.6" stroke="#ff5c8a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="lb">画笔</span></button>
+  </div>
+  <div class="bar">
+   <button id="undo">撤销</button><button id="redo">重做</button><button id="clr">清除</button><button id="zrst" hidden>复位视角</button>
   </div>
   <svg id="pitch" class="move" xmlns="http://www.w3.org/2000/svg"></svg>
   <p class="hint" id="hint">移动模式：拖动球员和足球，点一下线条可删除；两指可缩放球场。</p>
@@ -183,7 +185,7 @@ let lang=(()=>{try{const v=localStorage.getItem(LKEY);if(v==='zh'||v==='en')retu
  return /^zh/i.test(navigator.language||'')?'zh':'en'})();
 const LANG={
  zh:{title:'足球战术板',sub:'排兵布阵，画跑位和传球，从名单拖人上场。',
-  settings:'设置',squad:'名单',undo:'撤销',redo:'重做',clr:'清线',clrS:'擦画笔',zrst:'复位视角',
+  settings:'设置',squad:'名单',undo:'撤销',redo:'重做',clr:'清除',zrst:'复位视角',
   move:'移动',run:'跑位',pass:'传球',pen:'画笔',close:'收起',
   lang:'语言 / Language',plans:'我的战术',fmt:'赛制',form:'阵型',kit:'球衣颜色',bk:'备份',
   fh:'我方阵型',fa:'对手阵型',sa:'显示对手',rst:'重置站位',ch:'我方',ca:'对手',
@@ -199,14 +201,14 @@ const LANG={
   hMove:'移动模式：拖动球员和足球，点一下线条可删除；两指可缩放球场。',
   hRun:'跑位线：在球场上拖出白色实线箭头。',
   hPass:'传球线：在球场上拖出黄色虚线箭头。',
-  hPen:'画笔：随手画给大家讨论，不会保存；用“擦画笔”清掉。',
+  hPen:'画笔：随手画给大家讨论，不会保存；用「清除」一起清掉。',
   mSub:(a,b)=>`换人：${a} 下，${b} 上。`,mPick:n=>`已选 #${n}，点场上球员或名单里另一个号码完成换人。`,
   mSaved:n=>`已保存「${n}」。`,mLoaded:n=>`已载入「${n}」。`,mUpd:n=>`已用当前画面覆盖「${n}」。`,mDel:n=>`已删除「${n}」。`,
   mExp:n=>`已导出备份：名单 + ${n} 个战术。`,mImp:n=>`已导入备份：名单 + ${n} 个战术。`,
   mImpErr:'导入失败：这不是本 App 导出的备份文件。',defName:n=>'战术'+n,teamH:'我的球队',teamA:'对手',
   tName:t=>t.name,tSub:t=>t.sub,tTip:t=>t.tip},
  en:{title:'Football Tactics Board',sub:'Set up formations, draw runs and passes, drag players on from the squad.',
-  settings:'Settings',squad:'Squad',undo:'Undo',redo:'Redo',clr:'Clear lines',clrS:'Erase doodles',zrst:'Reset view',
+  settings:'Settings',squad:'Squad',undo:'Undo',redo:'Redo',clr:'Clear',zrst:'Reset view',
   move:'Move',run:'Run',pass:'Pass',pen:'Doodle',close:'Close',
   lang:'语言 / Language',plans:'My tactics',fmt:'Format',form:'Formation',kit:'Kit colours',bk:'Backup',
   fh:'Our formation',fa:'Opponent formation',sa:'Show opponent',rst:'Reset positions',ch:'Us',ca:'Opponent',
@@ -222,7 +224,7 @@ const LANG={
   hMove:'Move mode: drag players and the ball; tap a line to delete it; pinch to zoom.',
   hRun:'Run: drag on the pitch to draw a solid white arrow.',
   hPass:'Pass: drag on the pitch to draw a dashed yellow arrow.',
-  hPen:'Doodle: sketch freely for discussion. Not saved — use Erase doodles to clear.',
+  hPen:'Doodle: sketch freely for discussion. Not saved — press Clear to wipe it.',
   mSub:(a,b)=>`Sub: ${a} off, ${b} on.`,mPick:n=>`#${n} selected — tap a player on the pitch, or another number in the squad.`,
   mSaved:n=>`Saved "${n}".`,mLoaded:n=>`Loaded "${n}".`,mUpd:n=>`Overwrote "${n}" with the current board.`,mDel:n=>`Deleted "${n}".`,
   mExp:n=>`Exported backup: squad + ${n} tactics.`,mImp:n=>`Imported backup: squad + ${n} tactics.`,
@@ -230,6 +232,11 @@ const LANG={
   tName:t=>t.sub,tSub:t=>t.name,tTip:t=>t.tipEn||t.tip}
 };
 const T=(k,...a)=>{const v=LANG[lang][k];return typeof v==='function'?v(...a):v};
+// 队名没被用户改过（仍是任一语言的默认值）时，跟着语言翻译；改过就保留
+const DEFTEAM={h:['我的球队','Our team'],a:['对手','Opponent']};
+function syncTeamNames(){
+ for(const k of['h','a'])if(DEFTEAM[k].includes(state.team[k]))state.team[k]=T(k==='h'?'teamH':'teamA');
+}
 const fmtLabel=k=>T('fmt'+k);
 const GK={h:'#f2c230',a:'#5fd0c4'},KEY='tactics-board-v3';
 const L_=(t,x1,y1,x2,y2)=>({t,x1,y1,x2,y2});
@@ -291,6 +298,7 @@ function fresh(){
 }
 const save=()=>{try{syncAnchors();localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const histBtns=()=>{$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length};
+const clrBtn=()=>{const b=$('#clr');if(b)b.disabled=!state.lines.length&&!sketch.length};
 const push=()=>{hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();fut=[];histBtns()};
 const ink=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#111':'#fff'};
 
@@ -336,7 +344,7 @@ function renderAll(){
 }
 function drawSketch(){
  const{W,L}=FMT[state.fmt];
- $('#clrS').hidden=!sketch.length;
+ clrBtn();
  $('#sk').innerHTML=sketch.map(s=>`<path d="M${s.map(p=>`${(p.x*W).toFixed(2)} ${(p.y*L).toFixed(2)}`).join('L')}" fill="none" stroke="#ff5c8a" stroke-width="${L*.007}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 }
 function lineSvg(l,i){
@@ -344,7 +352,7 @@ function lineSvg(l,i){
  const a=`x1="${l.x1*W}" y1="${l.y1*L}" x2="${l.x2*W}" y2="${l.y2*L}"`;
  return`<g ${i>=0?`data-l="${i}"`:''}><line ${a} stroke="transparent" stroke-width="${sw*6}"/><line ${a} stroke="${run?'#fff':'#ffd23f'}" stroke-width="${sw}" stroke-linecap="round" ${run?'':`stroke-dasharray="${sw*2.4} ${sw*1.8}"`} marker-end="url(#m${l.t})"/></g>`;
 }
-function drawLines(){syncAnchors();$('#ln').innerHTML=state.lines.map(lineSvg).join('')+(draft?lineSvg(draft,-1):'')}
+function drawLines(){syncAnchors();clrBtn();$('#ln').innerHTML=state.lines.map(lineSvg).join('')+(draft?lineSvg(draft,-1):'')}
 function drawPlayers(){
  syncAnchors();
  const{W,L}=FMT[state.fmt],r=L*.024;
@@ -378,7 +386,10 @@ function controls(){
  $('#fa').disabled=!state.away;$('#sa').checked=state.away;
  $('#ch').value=state.col.h;$('#ca').value=state.col.a;
  document.querySelectorAll('#tool button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
- document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tab));
+ document.querySelectorAll('#tab button').forEach(b=>{
+  b.setAttribute('aria-pressed',b.dataset.s===tab);
+  b.textContent=T(b.dataset.s==='h'?'ch':'ca');
+ });
 }
 const full=()=>{renderAll();controls();list();histBtns();save()};
 
@@ -392,11 +403,12 @@ function applyLang(){
  set('t-fav','fav');set('t-squad','squadH');set('t-tn','tn');set('t-start','starters');set('t-bench','bench');
  set('t-note','note');set('t-bknote','bknote');
  set('togL','settings');set('togR','squad');set('undo','undo');set('redo','redo');
- set('clr','clr');set('clrS','clrS');set('zrst','zrst');set('hide','close');set('hideR','close');
+ set('clr','clr');set('zrst','zrst');set('hide','close');set('hideR','close');
  set('rst','rst');set('psave','save');set('add','addSub');set('expJ','expJ');set('impJ','impJ');
  document.querySelectorAll('#tool button').forEach(b=>{const l=b.querySelector('.lb');if(l)l.textContent=T(b.dataset.t)});
  $('#lang').innerHTML=['zh','en'].map(l=>`<button data-l="${l}" aria-pressed="${l===lang}">${l==='zh'?'中文':'English'}</button>`).join('');
  $('#hint').textContent=T({move:'hMove',run:'hRun',pass:'hPass',pen:'hPen'}[tool]);
+ syncTeamNames();
  renderPlans();full();
 }
 $('#lang').addEventListener('click',e=>{
@@ -599,7 +611,13 @@ $('#tool').addEventListener('click',e=>{
  const t=e.target.closest('button')?.dataset.t;if(!t)return;tool=t;svg.setAttribute('class',t==='move'?'move':t==='pen'?'pen':'draw');
  $('#hint').textContent=T({move:'hMove',run:'hRun',pass:'hPass',pen:'hPen'}[t]);controls();
 });
-$('#clrS').addEventListener('click',()=>{sketch=[];drawSketch()});
+$('#clr').addEventListener('click',()=>{
+ const hadLines=state.lines.length,hadSketch=sketch.length;
+ if(!hadLines&&!hadSketch)return;
+ if(hadLines){push();state.lines=[];drawLines();save()}
+ if(hadSketch){sketch=[];drawSketch()}
+ clrBtn();
+});
 
 /* JSON backup */
 const APP='formation-corner';
@@ -667,7 +685,6 @@ $('#plans').addEventListener('change',e=>{const id=e.target.dataset.rn,p=plans.f
 $('#undo').addEventListener('click',()=>{const h=hist.pop();if(!h)return;fut.push(JSON.stringify(state));state=JSON.parse(h);tac='';full()});
 $('#redo').addEventListener('click',()=>{const f=fut.pop();if(!f)return;hist.push(JSON.stringify(state));state=JSON.parse(f);tac='';full()});
 $('#zrst').addEventListener('click',resetView);
-$('#clr').addEventListener('click',()=>{if(!state.lines.length)return;push();state.lines=[];drawLines();save()});
 $('#rst').addEventListener('click',()=>{push();state.h=side('h',state.form.h,state.h);state.a=side('a',state.form.a,state.a);state.ball={x:.5,y:.5};drawPlayers();save()});
 for(const s of['h','a'])$('#c'+s).addEventListener('input',e=>{state.col[s]=e.target.value;drawPlayers();if(tab===s)list();save()});
 $('#tab').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(!s)return;tab=s;controls();list()});

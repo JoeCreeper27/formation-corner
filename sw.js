@@ -1,7 +1,7 @@
 /* Formation Corner — 离线用的 service worker。
    壳文件在安装时预缓存，其余同源请求用「缓存优先、回源后写入」。
    改动静态文件后请把 CACHE 的版本号加一，旧缓存会在 activate 时清掉。 */
-const CACHE = 'fc-shell-v3';
+const CACHE = 'fc-shell-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
