@@ -82,9 +82,7 @@ input[type=color]{width:60%;height:44px;border:1px solid var(--line);border-radi
 #tac button[aria-pressed=true] small{color:#e4f5e8}
 .grp{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .list{display:grid;gap:6px}
-.pr{display:grid;grid-template-columns:40px 76px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.pr .nm{grid-column:3/5}.pr .ps{grid-column:2/3}.pr .nt{grid-column:3/5}
-.pr.b .nm{grid-column:3/4}
+.pr{display:grid;grid-template-columns:40px 72px minmax(0,1fr) auto;gap:8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .grip{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif;cursor:grab;touch-action:none;user-select:none}
 .pr input,.pr select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 8px;font-size:16px;width:100%}
 .pr input[type=number]{text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px}
@@ -153,7 +151,7 @@ svg#pitch.pen{cursor:crosshair}
   <section><div class="ph"><h2>球员名单</h2><button id="hideR" aria-label="收起名单">收起</button></div>
    <div class="seg" id="tab"><button data-s="h">我方</button><button data-s="a">对手</button></div>
    <label for="tn">球队名称<input id="tn" maxlength="16"></label>
-   <p class="note">按住圆形号码拖到场上球员身上即可换人；也可以先点号码，再点场上球员。</p>
+   <p class="note">填号码和姓名就够了。按住圆形号码拖到场上球员身上即可换人；也可以先点号码，再点场上球员。</p>
    <div class="grp">首发</div><div class="list" id="start"></div>
    <div class="grp">替补<button id="add" class="del">添加替补</button></div><div class="list" id="bench"></div>
   </section>
@@ -170,7 +168,6 @@ const FMT={
  '11':{label:'11人制',W:68,L:105,goal:7.32,box:[40.32,16.5],six:[18.32,5.5],spot:11,circle:9.15,subs:5,forms:['4-3-3','4-4-2','4-2-3-1','3-5-2','5-3-2','4-1-4-1']}
 };
 const GK={h:'#f2c230',a:'#5fd0c4'},KEY='tactics-board-v3';
-const POS=['门将','后卫','中场','前锋'];
 const L_=(t,x1,y1,x2,y2)=>({t,x1,y1,x2,y2});
 const CATS=[['build','组织推进'],['attack','进攻手段'],['defend','防守转换']];
 let cat='build';
@@ -221,11 +218,9 @@ function refit(s,form,ys){
  while(all.length<n&&b.length)all.push(b.shift());
  state[s]=side(s,form,all,ys);
 }
-const NOTES={1:'能打边后卫，也能踢中卫',4:'左脚传中好，体能足',6:'抢断积极，适合后腰',9:'头球好，背身能力强',10:'速度快，适合打身后'};
 const SUBS=['门将','后卫','中场','中场','前锋'];
 function fresh(){
  const f='11',c=FMT[f],h=side('h',c.forms[0]);
- h.forEach((p,i)=>{p.note=NOTES[i]||''});
  const bench=s=>SUBS.map((pos,i)=>({num:12+i,name:'',pos,note:''}));
  return{fmt:f,form:{h:c.forms[0],a:c.forms[1]},away:true,h,a:side('a',c.forms[1]),bench:{h:bench('h'),a:bench('a')},ball:{x:.5,y:.5},
   lines:[L_('run',.15,.56,.2,.3),L_('pass',.5,.56,.16,.36)],col:{h:'#d7263d',a:'#1b5fd1'},team:{h:'我的球队',a:'对手'}};
@@ -290,17 +285,16 @@ function drawPlayers(){
  const{W,L}=FMT[state.fmt],r=L*.024;
  const one=(p,s,i)=>{
   const fill=i?state.col[s]:GK[s],t=ink(fill);
-  return`<g data-k="${s}${i}" transform="translate(${p.x*W} ${p.y*L})">${p.note?`<title>${esc(p.note)}</title>`:''}<circle r="${r*1.05}" cy="${r*.18}" fill="rgba(0,0,0,.28)"/><circle r="${r}" fill="${fill}" stroke="#fff" stroke-width="${r*.14}"/><text text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${r*1.15}" fill="${t}">${esc(p.num)}</text>${p.name?`<text y="${r*2}" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="${r*.78}" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="${r*.2}" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`;
+  return`<g data-k="${s}${i}" transform="translate(${p.x*W} ${p.y*L})"><circle r="${r*1.05}" cy="${r*.18}" fill="rgba(0,0,0,.28)"/><circle r="${r}" fill="${fill}" stroke="#fff" stroke-width="${r*.14}"/><text text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${r*1.15}" fill="${t}">${esc(p.num)}</text>${p.name?`<text y="${r*2}" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="${r*.78}" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="${r*.2}" paint-order="stroke">${esc(p.name)}</text>`:''}</g>`;
  };
  const tm=(txt,y)=>`<text x="${-L*.035}" y="${y}" font-family="Noto Sans SC,sans-serif" font-weight="700" font-size="${L*.024}" fill="#fff" fill-opacity=".8" dominant-baseline="central">${esc(txt)}</text>`;
  let h=tm(state.team.h,L+L*.03)+(state.away?tm(state.team.a,-L*.03)+state.a.map((p,i)=>one(p,'a',i)).join(''):'')+state.h.map((p,i)=>one(p,'h',i)).join('');
  h+=`<g data-k="ball" transform="translate(${state.ball.x*W} ${state.ball.y*L})"><circle r="${r*.55}" fill="#fff" stroke="#111" stroke-width="${r*.09}"/><circle r="${r*.2}" fill="#111"/></g>`;
  $('#pl').innerHTML=h;
 }
-const opts=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
 function rows(arr,grp){
  return arr.map((p,i)=>{const bg=grp==='s'&&!i?GK[tab]:state.col[tab],id=`${grp}-${tab}-${i}`;
-  return`<div class="pr ${grp==='b'?'b':''}"><span class="grip" data-g="${grp}" data-i="${i}" style="background:${bg};color:${ink(bg)}" title="拖到场上换人">${esc(p.num)}</span><input type="number" inputmode="numeric" id="n-${id}" data-g="${grp}" data-i="${i}" data-f="num" value="${esc(p.num)}" aria-label="号码"><input class="nm" id="m-${id}" data-g="${grp}" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="姓名" aria-label="姓名">${grp==='b'?`<button class="del" data-del="${i}" aria-label="删除替补">删除</button>`:''}<select class="ps" id="p-${id}" data-g="${grp}" data-i="${i}" data-f="pos" aria-label="位置">${opts(POS,p.pos)}</select><input class="nt" id="r-${id}" data-g="${grp}" data-i="${i}" data-f="note" value="${esc(p.note)}" placeholder="备注：适合什么、特点" maxlength="40" aria-label="备注"></div>`}).join('');
+  return`<div class="pr"><span class="grip" data-g="${grp}" data-i="${i}" style="background:${bg};color:${ink(bg)}" title="拖到场上换人">${esc(p.num)}</span><input type="number" inputmode="numeric" id="n-${id}" data-g="${grp}" data-i="${i}" data-f="num" value="${esc(p.num)}" aria-label="号码"><input class="nm" id="m-${id}" data-g="${grp}" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="姓名" aria-label="姓名">${grp==='b'?`<button class="del" data-del="${i}" aria-label="删除替补">删除</button>`:''}</div>`}).join('');
 }
 function list(){
  $('#tn').value=state.team[tab];
@@ -386,7 +380,7 @@ svg.addEventListener('wheel',e=>{
 },{passive:false});
 
 /* roster → pitch substitution */
-const ID=['num','name','pos','note'];
+const ID=['num','name'];
 const swap=(a,b)=>ID.forEach(k=>{[a[k],b[k]]=[b[k],a[k]]});
 const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#pl [data-k]');return el&&el.dataset.k[0]===tab?el:null};
 document.addEventListener('pointerdown',e=>{

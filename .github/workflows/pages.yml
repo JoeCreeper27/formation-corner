@@ -1,0 +1,42 @@
+# 把 prototype/ 部署到 GitHub Pages。
+#
+# 要先在 repo 的 Settings → Pages 把 Source 设成 "GitHub Actions"，
+# 这个开关只能在网页上点，API 不开放给自动化。
+# 另外：私有 repo 的 Pages 需要 GitHub Pro 以上；免费方案要先把 repo 设为公开。
+#
+# 上线后的地址：https://<owner>.github.io/formation-corner/
+name: Deploy prototype to Pages
+
+on:
+  push:
+    # 合并进 main 之前，先让开发分支也能部署，方便拿去场边试用。
+    # 原型稳定、合并到 main 之后，可以把下面那行开发分支删掉。
+    branches:
+      - main
+      - claude/jolly-clarke-yedbx5
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同时只跑一个部署，排队但不取消进行中的那个
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: prototype
+      - id: deployment
+        uses: actions/deploy-pages@v4
