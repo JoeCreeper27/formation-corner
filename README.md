@@ -19,12 +19,16 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `prototype/index.html` | 战术板可交互原型（单一 HTML 文件） |
-| `prototype/sw.js` | service worker：预缓存壳文件，离线可用 |
-| `prototype/manifest.webmanifest` | PWA 清单，可安装到手机主屏幕 |
-| `prototype/icon*.png`、`icon.svg` | 应用图标（含 maskable） |
+| `index.html` | 战术板可交互原型（单一 HTML 文件） |
+| `sw.js` | service worker：预缓存壳文件，离线可用 |
+| `manifest.webmanifest` | PWA 清单，可安装到手机主屏幕 |
+| `icon*.png`、`icon.svg` | 应用图标（含 maskable） |
+| `.nojekyll` | 让 GitHub Pages 原样发布，不跑 Jekyll |
 | `docs/spec.md` | App 规格文件：功能、UI、数据模型、里程碑、待决问题 |
 | `docs/video-analytics-spec.md` | 独立专案：比赛影片分析系统规格，不在本 App 路线图内 |
+
+App 文件放在 repo 根目录，是因为 GitHub Pages 用「Deploy from a branch → main」发布，
+网站根目录就是 repo 根目录。
 
 ## 原型功能
 
@@ -41,25 +45,26 @@
 
 ## 本地运行
 
-PWA 的 service worker 需要走 HTTP，不能直接双击打开文件：
+线上版本：**https://joecreeper27.github.io/formation-corner/**
+
+本机开发时，PWA 的 service worker 需要走 HTTP，不能直接双击打开文件：
 
 ```bash
-python3 -m http.server -d prototype 8000
+python3 -m http.server 8000     # 在 repo 根目录执行
 # 然后浏览器打开 http://localhost:8000
 ```
 
-手机上装到主屏幕需要 HTTPS（`localhost` 除外），拿去场边测试时可先部署到任一静态托管。
-只看战术板不需要离线功能的话，`open prototype/index.html` 直接打开也能用。
+只看战术板、不需要离线功能的话，`open index.html` 直接打开也能用。
 
-## 部署到 GitHub Pages
+## 部署
 
-`.github/workflows/pages.yml` 会把 `prototype/` 部署上去，但**需要先手动开一次**：
-
-1. repo 的 **Settings → Pages**，把 **Source** 设成 **GitHub Actions**（这个开关只能在网页上点，API 不开放给自动化）
-2. 私有 repo 的 Pages 需要 GitHub Pro 以上；用免费方案的话要先把 repo 设为公开
-3. 开好之后推送就会自动部署，地址是 `https://<owner>.github.io/formation-corner/`
+GitHub Pages，**Settings → Pages → Source 设为「Deploy from a branch」，分支 `main`、目录 `/`**。
+推到 `main` 就会自动重新部署，网址是 https://joecreeper27.github.io/formation-corner/。
 
 Pages 是 HTTPS，所以装到手机主屏幕和离线功能都能正常用，发链接给队友即可试用。
+
+注意 service worker 会缓存旧版本：改动上线后，手机上可能要关掉再打开 App 才会更新。
+改了 `index.html` 以外的静态文件时，记得把 `sw.js` 里 `CACHE` 的版本号加一。
 
 ## 资料与备份
 
