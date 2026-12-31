@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="足球战术板">
+  <rect width="512" height="512" rx="96" fill="#1b5428"/>
+  <g transform="translate(96 56)">
+    <rect width="320" height="400" rx="10" fill="#33924b"/>
+    <rect y="100" width="320" height="100" fill="#2b8140"/>
+    <rect y="300" width="320" height="100" fill="#2b8140"/>
+    <g fill="none" stroke="#fff" stroke-width="10" stroke-opacity=".92">
+      <rect x="5" y="5" width="310" height="390" rx="6"/>
+      <line x1="5" y1="200" x2="315" y2="200"/>
+      <circle cx="160" cy="200" r="54"/>
+      <rect x="85" y="5" width="150" height="56"/>
+      <rect x="85" y="339" width="150" height="56"/>
+    </g>
+    <circle cx="160" cy="200" r="13" fill="#fff"/>
+    <circle cx="160" cy="330" r="26" fill="#ffd23f" stroke="#fff" stroke-width="8"/>
+    <circle cx="86" cy="250" r="26" fill="#d7263d" stroke="#fff" stroke-width="8"/>
+    <circle cx="234" cy="250" r="26" fill="#d7263d" stroke="#fff" stroke-width="8"/>
+  </g>
+</svg>

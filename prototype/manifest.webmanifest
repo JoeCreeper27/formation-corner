@@ -1,0 +1,20 @@
+{
+  "name": "Formation Corner 足球战术板",
+  "short_name": "战术板",
+  "description": "5/7/8/11 人制足球战术板：套用经典战术、拖动布阵、画跑位与传球路线，离线可用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "formation-corner",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2ea",
+  "theme_color": "#1b5428",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

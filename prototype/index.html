@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>足球战术板</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b5428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="战术板">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="claude:search" content="一个可在网页上使用的足球战术板，可选五人制、七人制、八人制和十一人制球场。点开左侧设置栏选赛制、阵型和经典战术模板，并把排好的阵型存成“我的战术”、设为最爱；中间拖动球员和足球，画出跑位与传球箭头，也可以用画笔随手画来讨论；点开右侧球员名单分首发和替补，拖到场上球员身上即可换人，并可编辑号码、姓名、位置和备注。外观是竖向的绿色条纹草坪球场，类似教练用的磁性战术白板。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,6 +62,9 @@ h2{font-size:14px;font-weight:700;margin:0 0 10px;color:var(--mute)}
 button,select,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:15px}
 button:hover{border-color:var(--green)}
+button:disabled{opacity:.4;cursor:default}
+button:disabled:hover{border-color:var(--line)}
+.bar button:disabled:hover{border-color:rgba(255,255,255,.18)}
 button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .seg button{flex:1 1 0;padding:0 8px;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -86,14 +96,16 @@ svg#pitch.pen{cursor:crosshair}
 .pf{display:flex;gap:6px}.pf input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
 .pf button{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
 #plans{display:grid;gap:8px;margin-top:8px}
-.pl{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center}
+.pl{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 8px;align-items:center}
+.pl .th{grid-row:1/3;width:56px;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+.pi{display:flex;align-items:center;gap:2px;min-width:0}
 .pl input{min-height:40px;border-radius:8px;border:1px solid transparent;background:transparent;padding:0 6px;font-size:16px;font-weight:700;width:100%}
 .pl input:hover,.pl input:focus{border-color:var(--line);background:var(--soft)}
 .star{padding:0;font-size:22px;color:var(--mute);background:transparent;border-color:transparent}
 .star[aria-pressed=true]{background:transparent;border-color:transparent;color:#e0a800}
 .pb{grid-column:1/3;display:flex;gap:6px}.pb button{flex:1;min-height:38px;font-size:14px;padding:0 6px}
 .pb .warn{background:#c8352e;border-color:#c8352e;color:#fff}
-.meta{grid-column:1/3;font-size:13px;color:var(--mute);padding-left:4px}
+.meta{grid-column:2/3;font-size:13px;color:var(--mute);align-self:start}
 </style>
 </head>
 <body>
@@ -109,7 +121,7 @@ svg#pitch.pen{cursor:crosshair}
    <div id="plans"></div>
   </section>
   <section><h2>赛制</h2><div class="seg" id="fmt"></div></section>
-  <section><h2>经典战术（11人制）</h2><div class="seg" id="cat" style="margin-bottom:8px"></div><div id="tac"></div></section>
+  <section><h2 id="tach">经典战术</h2><div class="seg" id="cat" style="margin-bottom:8px"></div><div id="tac"></div></section>
   <section><h2>阵型</h2>
    <label for="fh">我方阵型<select id="fh"></select></label>
    <label for="fa">对手阵型<select id="fa"></select></label>
@@ -120,17 +132,22 @@ svg#pitch.pen{cursor:crosshair}
    <label for="ch">我方<input type="color" id="ch"></label>
    <label for="ca">对手<input type="color" id="ca"></label>
   </section>
+  <section><h2>备份</h2>
+   <div class="row"><button id="expJ">导出备份</button><button id="impJ">导入备份</button></div>
+   <input type="file" id="impF" accept="application/json,.json" hidden>
+   <p class="note">把球队、名单和「我的战术」存成一个 JSON 文件。资料只存在这台装置的浏览器里，换手机或清缓存前先导出。</p>
+  </section>
  </aside>
  <div class="stage">
   <div class="bar">
    <button id="togL" aria-pressed="false">设置</button>
    <span class="seg" id="tool"><button data-t="move">移动</button><button data-t="run">跑位</button><button data-t="pass">传球</button><button data-t="pen">画笔</button></span>
-   <button id="undo">撤销</button><button id="clr">清线</button><button id="clrS">擦画笔</button>
+   <button id="undo">撤销</button><button id="redo">重做</button><button id="clr">清线</button><button id="clrS" hidden>擦画笔</button><button id="zrst" hidden>复位视角</button>
    <span class="sp"></span>
    <button id="togR" aria-pressed="false">名单</button>
   </div>
   <svg id="pitch" class="move" xmlns="http://www.w3.org/2000/svg"></svg>
-  <p class="hint" id="hint">移动模式：拖动球员和足球，点一下线条可删除。</p>
+  <p class="hint" id="hint">移动模式：拖动球员和足球，点一下线条可删除；两指可缩放球场。</p>
  </div>
  <aside class="panel roster" aria-label="球员名单">
   <section><div class="ph"><h2>球员名单</h2><button id="hideR" aria-label="收起名单">收起</button></div>
@@ -158,25 +175,35 @@ const L_=(t,x1,y1,x2,y2)=>({t,x1,y1,x2,y2});
 const CATS=[['build','组织推进'],['attack','进攻手段'],['defend','防守转换']];
 let cat='build';
 const TAC=[
- {id:'442',cat:'build',name:'4-4-2 平行站位',sub:'Flat 4-4-2',form:'4-4-2',ball:[.5,.5],lines:[],tip:'两条四人线保持紧凑，双前锋一前一后。'},
- {id:'outback',cat:'build',name:'后场组织出球',sub:'Playing out from the back',form:'4-3-3',ys:[.86,.7,.5],at:{2:[.28,.9],3:[.72,.9],6:[.5,.8],1:[.06,.72],4:[.94,.72]},ball:[.5,.93],lines:[L_('pass',.5,.94,.7,.89),L_('pass',.7,.89,.5,.81),L_('pass',.5,.79,.92,.73),L_('run',.8,.5,.82,.32)],tip:'中卫拉开，后腰回撤接应，用短传吸引对手逼抢后一层层推进。'},
- {id:'route1',cat:'build',name:'长传冲吊',sub:'Route One',form:'4-4-2',ball:[.5,.93],lines:[L_('pass',.5,.94,.62,.38),L_('run',.65,.56,.63,.4),L_('pass',.62,.37,.5,.27),L_('run',.35,.56,.48,.25),L_('run',.373,.69,.45,.45)],tip:'门将或中卫直接长传找高大中锋争第一点，另一名前锋和中场抢第二落点。'},
- {id:'invfb',cat:'build',name:'内收边后卫',sub:'Inverted full-back',form:'4-3-3',ys:[.75,.6,.38],ball:[.62,.74],lines:[L_('run',.88,.75,.6,.63),L_('pass',.627,.75,.6,.62),L_('run',.5,.6,.45,.45),L_('pass',.6,.61,.86,.4)],tip:'右后卫持球时内收到后腰位置，中路多一人；边锋拉宽保持宽度。'},
- {id:'through',cat:'build',name:'中路渗透',sub:'Short passing & through ball',form:'4-2-3-1',ball:[.37,.72],lines:[L_('pass',.35,.733,.5,.66),L_('pass',.5,.647,.56,.3),L_('run',.5,.56,.56,.28),L_('run',.2,.647,.36,.36),L_('run',.8,.647,.66,.4)],tip:'后腰找前腰，前腰直塞中锋身后，两侧前卫内收接应。'},
- {id:'wing',cat:'attack',name:'两翼齐飞',sub:'Wing play & crosses',form:'4-4-2',ball:[.39,.665],lines:[L_('pass',.373,.69,.1,.26),L_('run',.12,.69,.1,.24),L_('run',.88,.69,.9,.24),L_('pass',.1,.24,.45,.12),L_('run',.35,.56,.43,.13),L_('run',.65,.56,.62,.1)],tip:'边前卫沿边线推进后传中，双前锋包抄前后点。'},
- {id:'overlap',cat:'attack',name:'边后卫前插',sub:'Overlapping full-back',form:'4-3-3',ball:[.79,.665],lines:[L_('run',.88,.8,.92,.3),L_('run',.8,.56,.64,.36),L_('pass',.8,.67,.92,.33),L_('pass',.92,.3,.5,.14),L_('run',.5,.56,.48,.15)],tip:'边锋内切拉开边路，右后卫从身后套上接球传中。'},
- {id:'cutback',cat:'attack',name:'倒三角回传',sub:'Cut-back',form:'4-3-3',ys:[.6,.45,.25],ball:[.8,.24],lines:[L_('run',.8,.25,.84,.08),L_('run',.5,.25,.56,.05),L_('run',.2,.25,.38,.07),L_('run',.8,.45,.53,.18),L_('pass',.84,.08,.52,.17)],tip:'边锋突破到底线，不高吊，贴地回传给点球点附近后插上的队友；中锋冲前点带走中卫。'},
- {id:'third',cat:'attack',name:'第三人跑动',sub:'Third-man run',form:'4-3-3',ys:[.72,.58,.4],at:{9:[.5,.44]},ball:[.5,.56],lines:[L_('pass',.5,.58,.5,.46),L_('run',.8,.58,.66,.25),L_('pass',.5,.43,.65,.27)],tip:'A 传给回撤的 B 吸引防守，C 提前前插，B 一脚出球给 C，破解密集防守。'},
- {id:'overload',cat:'attack',name:'强侧超载',sub:'Overload to isolate',form:'4-3-3',ys:[.72,.55,.35],at:{1:[.08,.52],5:[.22,.46],6:[.36,.5],8:[.12,.3],9:[.3,.32],10:[.92,.34]},ball:[.34,.48],lines:[L_('pass',.08,.52,.21,.47),L_('pass',.35,.49,.9,.33),L_('run',.92,.34,.85,.14)],tip:'先在左路堆人吸引防守，再大范围转移给右路边锋一对一单打。'},
- {id:'false9',cat:'attack',name:'伪九号',sub:'False nine',form:'4-3-3',ys:[.75,.58,.38],ball:[.5,.57],lines:[L_('run',.5,.38,.5,.52),L_('run',.2,.38,.38,.15),L_('run',.8,.38,.62,.15),L_('pass',.5,.52,.61,.17)],tip:'中锋回撤到中场拿球，把对方中卫带离位置，两翼边锋斜插身后。'},
- {id:'press',cat:'defend',name:'高位逼抢',sub:'High press / Counter-press',form:'4-3-3',ys:[.66,.52,.38],ball:[.45,.12],lines:[L_('run',.2,.38,.28,.18),L_('run',.5,.38,.5,.14),L_('run',.8,.38,.72,.18),L_('run',.5,.52,.5,.32)],tip:'防线压上，三前锋封堵出球线路；丢球后 5 秒内就地反抢。'},
- {id:'trap',cat:'defend',name:'压迫陷阱',sub:'Pressing trap',form:'4-3-3',ys:[.66,.5,.36],ball:[.37,.19],lines:[L_('pass',.37,.18,.12,.21),L_('run',.5,.36,.38,.2),L_('run',.2,.36,.13,.25),L_('run',.2,.5,.18,.32),L_('run',.12,.66,.1,.44)],tip:'故意放空对方边后卫，球一传过去，前锋封回传、边锋上抢、中场和边后卫包夹。'},
- {id:'lowblock',cat:'defend',name:'低位防守',sub:'Low block',form:'4-4-2',ys:[.88,.79,.66],at:{1:[.25,.88],2:[.42,.88],3:[.58,.88],4:[.75,.88],5:[.22,.79],6:[.41,.79],7:[.59,.79],8:[.78,.79],9:[.42,.66],10:[.58,.66]},ball:[.5,.42],lines:[],tip:'全队退到禁区前沿，两条四人线收窄、间距保持约 10 米，不给身后和肋部空间。'},
- {id:'counter',cat:'defend',name:'防守反击',sub:'Counter-attack',form:'4-4-2',ys:[.86,.76,.62],ball:[.6,.74],lines:[L_('pass',.627,.76,.7,.3),L_('run',.65,.62,.72,.28),L_('run',.35,.62,.42,.2),L_('run',.88,.76,.88,.4)],tip:'整体后撤压缩空间，断球后直塞前锋身后。'}
+ {id:'442',fmt:'11',cat:'build',name:'4-4-2 平行站位',sub:'Flat 4-4-2',form:'4-4-2',ball:[.5,.5],lines:[],tip:'两条四人线保持紧凑，双前锋一前一后。'},
+ {id:'outback',fmt:'11',cat:'build',name:'后场组织出球',sub:'Playing out from the back',form:'4-3-3',ys:[.86,.7,.5],at:{2:[.28,.9],3:[.72,.9],6:[.5,.8],1:[.06,.72],4:[.94,.72]},ball:[.5,.93],lines:[L_('pass',.5,.94,.7,.89),L_('pass',.7,.89,.5,.81),L_('pass',.5,.79,.92,.73),L_('run',.8,.5,.82,.32)],tip:'中卫拉开，后腰回撤接应，用短传吸引对手逼抢后一层层推进。'},
+ {id:'route1',fmt:'11',cat:'build',name:'长传冲吊',sub:'Route One',form:'4-4-2',ball:[.5,.93],lines:[L_('pass',.5,.94,.62,.38),L_('run',.65,.56,.63,.4),L_('pass',.62,.37,.5,.27),L_('run',.35,.56,.48,.25),L_('run',.373,.69,.45,.45)],tip:'门将或中卫直接长传找高大中锋争第一点，另一名前锋和中场抢第二落点。'},
+ {id:'invfb',fmt:'11',cat:'build',name:'内收边后卫',sub:'Inverted full-back',form:'4-3-3',ys:[.75,.6,.38],ball:[.62,.74],lines:[L_('run',.88,.75,.6,.63),L_('pass',.627,.75,.6,.62),L_('run',.5,.6,.45,.45),L_('pass',.6,.61,.86,.4)],tip:'右后卫持球时内收到后腰位置，中路多一人；边锋拉宽保持宽度。'},
+ {id:'through',fmt:'11',cat:'build',name:'中路渗透',sub:'Short passing & through ball',form:'4-2-3-1',ball:[.37,.72],lines:[L_('pass',.35,.733,.5,.66),L_('pass',.5,.647,.56,.3),L_('run',.5,.56,.56,.28),L_('run',.2,.647,.36,.36),L_('run',.8,.647,.66,.4)],tip:'后腰找前腰，前腰直塞中锋身后，两侧前卫内收接应。'},
+ {id:'wing',fmt:'11',cat:'attack',name:'两翼齐飞',sub:'Wing play & crosses',form:'4-4-2',ball:[.39,.665],lines:[L_('pass',.373,.69,.1,.26),L_('run',.12,.69,.1,.24),L_('run',.88,.69,.9,.24),L_('pass',.1,.24,.45,.12),L_('run',.35,.56,.43,.13),L_('run',.65,.56,.62,.1)],tip:'边前卫沿边线推进后传中，双前锋包抄前后点。'},
+ {id:'overlap',fmt:'11',cat:'attack',name:'边后卫前插',sub:'Overlapping full-back',form:'4-3-3',ball:[.79,.665],lines:[L_('run',.88,.8,.92,.3),L_('run',.8,.56,.64,.36),L_('pass',.8,.67,.92,.33),L_('pass',.92,.3,.5,.14),L_('run',.5,.56,.48,.15)],tip:'边锋内切拉开边路，右后卫从身后套上接球传中。'},
+ {id:'cutback',fmt:'11',cat:'attack',name:'倒三角回传',sub:'Cut-back',form:'4-3-3',ys:[.6,.45,.25],ball:[.8,.24],lines:[L_('run',.8,.25,.84,.08),L_('run',.5,.25,.56,.05),L_('run',.2,.25,.38,.07),L_('run',.8,.45,.53,.18),L_('pass',.84,.08,.52,.17)],tip:'边锋突破到底线，不高吊，贴地回传给点球点附近后插上的队友；中锋冲前点带走中卫。'},
+ {id:'third',fmt:'11',cat:'attack',name:'第三人跑动',sub:'Third-man run',form:'4-3-3',ys:[.72,.58,.4],at:{9:[.5,.44]},ball:[.5,.56],lines:[L_('pass',.5,.58,.5,.46),L_('run',.8,.58,.66,.25),L_('pass',.5,.43,.65,.27)],tip:'A 传给回撤的 B 吸引防守，C 提前前插，B 一脚出球给 C，破解密集防守。'},
+ {id:'overload',fmt:'11',cat:'attack',name:'强侧超载',sub:'Overload to isolate',form:'4-3-3',ys:[.72,.55,.35],at:{1:[.08,.52],5:[.22,.46],6:[.36,.5],8:[.12,.3],9:[.3,.32],10:[.92,.34]},ball:[.34,.48],lines:[L_('pass',.08,.52,.21,.47),L_('pass',.35,.49,.9,.33),L_('run',.92,.34,.85,.14)],tip:'先在左路堆人吸引防守，再大范围转移给右路边锋一对一单打。'},
+ {id:'false9',fmt:'11',cat:'attack',name:'伪九号',sub:'False nine',form:'4-3-3',ys:[.75,.58,.38],ball:[.5,.57],lines:[L_('run',.5,.38,.5,.52),L_('run',.2,.38,.38,.15),L_('run',.8,.38,.62,.15),L_('pass',.5,.52,.61,.17)],tip:'中锋回撤到中场拿球，把对方中卫带离位置，两翼边锋斜插身后。'},
+ {id:'press',fmt:'11',cat:'defend',name:'高位逼抢',sub:'High press / Counter-press',form:'4-3-3',ys:[.66,.52,.38],ball:[.45,.12],lines:[L_('run',.2,.38,.28,.18),L_('run',.5,.38,.5,.14),L_('run',.8,.38,.72,.18),L_('run',.5,.52,.5,.32)],tip:'防线压上，三前锋封堵出球线路；丢球后 5 秒内就地反抢。'},
+ {id:'trap',fmt:'11',cat:'defend',name:'压迫陷阱',sub:'Pressing trap',form:'4-3-3',ys:[.66,.5,.36],ball:[.37,.19],lines:[L_('pass',.37,.18,.12,.21),L_('run',.5,.36,.38,.2),L_('run',.2,.36,.13,.25),L_('run',.2,.5,.18,.32),L_('run',.12,.66,.1,.44)],tip:'故意放空对方边后卫，球一传过去，前锋封回传、边锋上抢、中场和边后卫包夹。'},
+ {id:'lowblock',fmt:'11',cat:'defend',name:'低位防守',sub:'Low block',form:'4-4-2',ys:[.88,.79,.66],at:{1:[.25,.88],2:[.42,.88],3:[.58,.88],4:[.75,.88],5:[.22,.79],6:[.41,.79],7:[.59,.79],8:[.78,.79],9:[.42,.66],10:[.58,.66]},ball:[.5,.42],lines:[],tip:'全队退到禁区前沿，两条四人线收窄、间距保持约 10 米，不给身后和肋部空间。'},
+ {id:'counter',fmt:'11',cat:'defend',name:'防守反击',sub:'Counter-attack',form:'4-4-2',ys:[.86,.76,.62],ball:[.6,.74],lines:[L_('pass',.627,.76,.7,.3),L_('run',.65,.62,.72,.28),L_('run',.35,.62,.42,.2),L_('run',.88,.76,.88,.4)],tip:'整体后撤压缩空间，断球后直塞前锋身后。'},
+ {id:'f5diamond',fmt:'5',cat:'build',name:'钻石控球',sub:'Diamond rotation',form:'1-2-1',ys:[.8,.62,.4],ball:[.5,.77],lines:[L_('pass',.5,.78,.36,.64),L_('pass',.34,.61,.48,.43),L_('run',.5,.4,.62,.22)],tip:'后卫、两名中场和前锋组成菱形，持球人永远有两个传球角度；别三个人挤在同一条边线上。'},
+ {id:'f5wall',fmt:'5',cat:'attack',name:'二过一撞墙',sub:'Give and go',form:'1-2-1',ys:[.8,.6,.4],ball:[.35,.57],lines:[L_('pass',.35,.59,.49,.43),L_('run',.35,.61,.58,.32),L_('pass',.5,.42,.6,.3)],tip:'中场传给背身做墙的前锋后立刻前插，前锋一脚回做到他跑动的前方。'},
+ {id:'f5press',fmt:'5',cat:'defend',name:'全场紧逼',sub:'Full-court press',form:'2-2',ys:[.68,.46],ball:[.5,.12],lines:[L_('run',.35,.46,.42,.22),L_('run',.65,.46,.62,.24),L_('run',.35,.68,.4,.46),L_('run',.65,.68,.62,.48)],tip:'场地小、回追距离短，对方门将出球时两名前场球员直接封门将和接应点，后两人同步上提封回传。'},
+ {id:'f7build',fmt:'7',cat:'build',name:'中路渗透',sub:'Central penetration',form:'3-2-1',ys:[.82,.62,.38],ball:[.35,.59],lines:[L_('pass',.35,.6,.48,.4),L_('run',.5,.38,.64,.18),L_('pass',.5,.37,.66,.16),L_('run',.65,.62,.58,.3)],tip:'两名中场一前一后错开，后腰出球给前腰，前腰直塞前锋身后。'},
+ {id:'f7wing',fmt:'7',cat:'attack',name:'边路推进',sub:'Wing play',form:'2-3-1',ys:[.8,.6,.36],ball:[.2,.57],lines:[L_('run',.2,.6,.14,.3),L_('pass',.2,.58,.15,.32),L_('pass',.14,.3,.5,.2),L_('run',.5,.36,.52,.18),L_('run',.8,.6,.7,.24)],tip:'边中场沿边线推进到底线附近传中，前锋冲前点，另一侧中场包抄后点。'},
+ {id:'f7low',fmt:'7',cat:'defend',name:'低位防守',sub:'Low block',form:'3-2-1',at:{1:[.28,.9],2:[.5,.9],3:[.72,.9],4:[.38,.76],5:[.62,.76],6:[.5,.6]},ball:[.5,.34],lines:[],tip:'三后卫收到禁区前沿，两名中场在身前保护肋部，前锋留在中圈附近等反击出球。'},
+ {id:'f8build',fmt:'8',cat:'build',name:'后场出球',sub:'Playing out from the back',form:'3-3-1',ys:[.85,.66,.42],at:{1:[.18,.87],3:[.82,.87]},ball:[.5,.93],lines:[L_('pass',.5,.94,.2,.86),L_('pass',.2,.85,.2,.68),L_('run',.2,.66,.15,.44),L_('pass',.5,.66,.5,.46)],tip:'两侧后卫拉到底线角上，门将短传出球，同侧中场回撤接应后再沿边路推进。'},
+ {id:'f8cross',fmt:'8',cat:'attack',name:'两翼传中',sub:'Wing play & crosses',form:'3-2-2',ys:[.8,.6,.36],at:{5:[.88,.54]},ball:[.88,.5],lines:[L_('run',.88,.54,.9,.26),L_('pass',.88,.51,.9,.28),L_('pass',.9,.26,.5,.14),L_('run',.35,.36,.42,.13),L_('run',.65,.36,.6,.1)],tip:'右中场拉到边线接球，突破到底线传中，两名前锋分别包抄前点和后点。'},
+ {id:'f8counter',fmt:'8',cat:'defend',name:'防守反击',sub:'Counter-attack',form:'3-3-1',ys:[.88,.74,.56],ball:[.5,.71],lines:[L_('pass',.52,.74,.66,.3),L_('run',.5,.56,.68,.28),L_('run',.2,.74,.34,.34),L_('run',.8,.74,.84,.46)],tip:'整体退到本方半场压缩空间，断球后第一脚就找前锋身后，边中场全速套上接应。'}
 ];
 const $=s=>document.querySelector(s),svg=$('#pitch'),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state,tool='move',tab='h',tac='',hist=[],drag=null,draft=null,sub=null,picked=null,sketch=[],stroke=null,plans=[],delArm=null;
+let state,tool='move',tab='h',tac='',hist=[],fut=[],drag=null,draft=null,sub=null,picked=null,sketch=[],stroke=null,plans=[],delArm=null;
+const ptrs=new Map();let pinch=null,view={s:1,x:.5,y:.5};
 const PKEY='tactics-plans-v1';
 
 function layout(form,ys){
@@ -204,7 +231,8 @@ function fresh(){
   lines:[L_('run',.15,.56,.2,.3),L_('pass',.5,.56,.16,.36)],col:{h:'#d7263d',a:'#1b5fd1'},team:{h:'我的球队',a:'对手'}};
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
-const push=()=>{hist.push(JSON.stringify(state));if(hist.length>60)hist.shift()};
+const histBtns=()=>{$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length};
+const push=()=>{hist.push(JSON.stringify(state));if(hist.length>60)hist.shift();fut=[];histBtns()};
 const ink=hex=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#111':'#fff'};
 
 function markings(c){
@@ -231,15 +259,25 @@ function markings(c){
  }
  return g+`<g stroke="#fff" stroke-opacity=".9" stroke-width="${sw}" fill="none">${m}</g>`;
 }
+function applyView(){
+ const c=FMT[state.fmt],mg=c.L*.045,bw=c.W+2*mg,bh=c.L+2*mg,w=bw/view.s,h=bh/view.s;
+ let x=-mg+view.x*bw-w/2,y=-mg+view.y*bh-h/2;
+ x=Math.min(Math.max(x,-mg),-mg+bw-w);y=Math.min(Math.max(y,-mg),-mg+bh-h);
+ view.x=(x+w/2+mg)/bw;view.y=(y+h/2+mg)/bh;
+ svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+ $('#zrst').hidden=view.s<=1.01;
+}
+const resetView=()=>{view={s:1,x:.5,y:.5};applyView()};
 function renderAll(){
- const c=FMT[state.fmt],{W,L}=c,mg=L*.045;
- svg.setAttribute('viewBox',`${-mg} ${-mg} ${W+2*mg} ${L+2*mg}`);
+ const c=FMT[state.fmt];
+ applyView();
  const mk=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`;
  svg.innerHTML=`<defs>${mk('mrun','#fff')}${mk('mpass','#ffd23f')}</defs>${markings(c)}<g id="ln"></g><g id="pl"></g><g id="sk" pointer-events="none"></g>`;
  drawLines();drawPlayers();drawSketch();
 }
 function drawSketch(){
  const{W,L}=FMT[state.fmt];
+ $('#clrS').hidden=!sketch.length;
  $('#sk').innerHTML=sketch.map(s=>`<path d="M${s.map(p=>`${(p.x*W).toFixed(2)} ${(p.y*L).toFixed(2)}`).join('L')}" fill="none" stroke="#ff5c8a" stroke-width="${L*.007}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 }
 function lineSvg(l,i){
@@ -273,20 +311,35 @@ function controls(){
  const c=FMT[state.fmt];
  $('#fmt').innerHTML=Object.keys(FMT).map(k=>`<button data-f="${k}" aria-pressed="${k===state.fmt}">${FMT[k].label}</button>`).join('');
  $('#cat').innerHTML=CATS.map(([k,n])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
- $('#tac').innerHTML=TAC.filter(t=>t.cat===cat).map(t=>`<button data-c="${t.id}" aria-pressed="${t.id===tac}">${t.name}<small>${t.sub}</small></button>`).join('');
+ $('#tach').textContent=`经典战术（${c.label}）`;
+ const ts=TAC.filter(t=>t.fmt===state.fmt&&t.cat===cat);
+ $('#tac').innerHTML=ts.length?ts.map(t=>`<button data-c="${t.id}" aria-pressed="${t.id===tac}">${t.name}<small>${t.sub}</small></button>`).join('')
+  :`<p class="note" style="grid-column:1/3">${c.label}这一类暂时没有模板，先选阵型再自己排。</p>`;
  for(const s of['h','a'])$('#f'+s).innerHTML=c.forms.map(f=>`<option ${f===state.form[s]?'selected':''}>${f}</option>`).join('');
  $('#fa').disabled=!state.away;$('#sa').checked=state.away;
  $('#ch').value=state.col.h;$('#ca').value=state.col.a;
  document.querySelectorAll('#tool button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
  document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tab));
 }
-const full=()=>{renderAll();controls();list();save()};
+const full=()=>{renderAll();controls();list();histBtns();save()};
 
 /* pitch dragging and drawing */
 const obj=k=>k==='ball'?state.ball:state[k[0]][+k.slice(1)];
 const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),{W,L}=FMT[state.fmt];return{x:p.x/W,y:p.y/L}};
 const clamp=v=>Math.max(-.03,Math.min(1.03,v));
+function cancelAct(){
+ if(stroke){sketch.pop();stroke=null;drawSketch()}
+ if(drag)drag=null;
+ if(draft){draft=null;drawLines()}
+}
+function startPinch(){
+ const[a,b]=[...ptrs.values()];
+ pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},s:view.s,vx:view.x,vy:view.y};
+}
 svg.addEventListener('pointerdown',e=>{
+ if(e.isPrimary){ptrs.clear();pinch=null}
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size>=2){cancelAct();startPinch();svg.setPointerCapture(e.pointerId);e.preventDefault();return}
  const p=pt(e);
  if(tool==='move'){
   const l=e.target.closest('[data-l]');
@@ -299,6 +352,14 @@ svg.addEventListener('pointerdown',e=>{
  svg.setPointerCapture(e.pointerId);e.preventDefault();
 });
 svg.addEventListener('pointermove',e=>{
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size>=2){
+  const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=svg.getBoundingClientRect();
+  view.s=Math.max(1,Math.min(4,pinch.s*d/pinch.d));
+  view.x=pinch.vx-(mx-pinch.m.x)/r.width/view.s;
+  view.y=pinch.vy-(my-pinch.m.y)/r.height/view.s;
+  applyView();e.preventDefault();return;
+ }
  if(stroke){stroke.push(pt(e));drawSketch();return}
  if(!drag&&!draft)return;
  const p=pt(e),{W,L}=FMT[state.fmt];
@@ -311,7 +372,18 @@ const end=()=>{
  if(draft){const{W,L}=FMT[state.fmt],d=Math.hypot((draft.x2-draft.x1)*W,(draft.y2-draft.y1)*L);
   if(d>L*.03){push();state.lines.push(draft);save()}draft=null;drawLines()}
 };
-svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+const release=e=>{
+ ptrs.delete(e.pointerId);
+ if(ptrs.size<2)pinch=null;
+ if(!ptrs.size)end();
+};
+svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+svg.addEventListener('wheel',e=>{
+ if(!e.ctrlKey)return;
+ e.preventDefault();
+ view.s=Math.max(1,Math.min(4,view.s*(e.deltaY<0?1.12:1/1.12)));applyView();
+},{passive:false});
 
 /* roster → pitch substitution */
 const ID=['num','name','pos','note'];
@@ -363,7 +435,7 @@ $('#sa').addEventListener('change',e=>{push();state.away=e.target.checked;contro
 $('#tac').addEventListener('click',e=>{
  const t=TAC.find(x=>x.id===e.target.closest('button')?.dataset.c);if(!t)return;
  push();tac=t.id;
- if(state.fmt!=='11'){state.fmt='11';state.form.a=FMT['11'].forms[1];refit('a',state.form.a)}
+ if(state.fmt!==t.fmt){state.fmt=t.fmt;state.form.a=FMT[t.fmt].forms[1];refit('a',state.form.a);resetView()}
  state.form.h=t.form;refit('h',t.form,t.ys);
  for(const[i,[x,y]]of Object.entries(t.at||{}))Object.assign(state.h[i],{x,y});
  state.ball={x:t.ball[0],y:t.ball[1]};state.lines=t.lines.map(l=>({...l}));
@@ -372,20 +444,54 @@ $('#tac').addEventListener('click',e=>{
 $('#cat').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.cat;if(k){cat=k;controls()}});
 $('#tool').addEventListener('click',e=>{
  const t=e.target.closest('button')?.dataset.t;if(!t)return;tool=t;svg.setAttribute('class',t==='move'?'move':t==='pen'?'pen':'draw');
- $('#hint').textContent={move:'移动模式：拖动球员和足球，点一下线条可删除。',run:'跑位线：在球场上拖出白色实线箭头。',pass:'传球线：在球场上拖出黄色虚线箭头。',pen:'画笔：随手画给大家讨论，不会保存；用“擦画笔”清掉。'}[t];controls();
+ $('#hint').textContent={move:'移动模式：拖动球员和足球，点一下线条可删除；两指可缩放球场。',run:'跑位线：在球场上拖出白色实线箭头。',pass:'传球线：在球场上拖出黄色虚线箭头。',pen:'画笔：随手画给大家讨论，不会保存；用“擦画笔”清掉。'}[t];controls();
 });
 $('#clrS').addEventListener('click',()=>{sketch=[];drawSketch()});
+
+/* JSON backup */
+const APP='formation-corner';
+$('#expJ').addEventListener('click',()=>{
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
+ const body=JSON.stringify({app:APP,v:1,ts:Date.now(),state,plans});
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+ a.href=url;a.download=`formation-corner-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+ a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('#hint').textContent=`已导出备份：名单 + ${plans.length} 个战术。`;
+});
+$('#impJ').addEventListener('click',()=>$('#impF').click());
+$('#impF').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;e.target.value='';
+ try{
+  const d=JSON.parse(await f.text());
+  if(d.app!==APP||!d.state||!FMT[d.state.fmt]||!d.state.h||!d.state.team||!d.state.bench)throw 0;
+  push();state=d.state;if(Array.isArray(d.plans))plans=d.plans;
+  tac='';resetView();savePlans();renderPlans();full();
+  $('#hint').textContent=`已导入备份：名单 + ${plans.length} 个战术。`;
+ }catch{$('#hint').textContent='导入失败：这不是本 App 导出的备份文件。'}
+});
 
 /* saved tactics */
 const loadPlans=()=>{try{plans=JSON.parse(localStorage.getItem(PKEY))||[]}catch{plans=[]}};
 const savePlans=()=>{try{localStorage.setItem(PKEY,JSON.stringify(plans))}catch{}};
 const snap=()=>JSON.parse(JSON.stringify(state));
+function thumb(d){
+ const c=FMT[d?.fmt];if(!c||!d.h||!d.ball)return'<div class="th"></div>';
+ const{W,L}=c,r=L*.042,px=(v,m)=>(v*m).toFixed(1);
+ const dot=(p,f)=>`<circle cx="${px(p.x,W)}" cy="${px(p.y,L)}" r="${r}" fill="${f}"/>`;
+ let g=`<rect width="${W}" height="${L}" fill="#2b8140"/><g stroke="#fff" stroke-opacity=".5" stroke-width="${L*.008}" fill="none"><rect x="0" y="0" width="${W}" height="${L}"/><line x1="0" y1="${L/2}" x2="${W}" y2="${L/2}"/><circle cx="${W/2}" cy="${L/2}" r="${c.circle}"/></g>`;
+ g+=(d.lines||[]).map(l=>`<line x1="${px(l.x1,W)}" y1="${px(l.y1,L)}" x2="${px(l.x2,W)}" y2="${px(l.y2,L)}" stroke="${l.t==='run'?'#fff':'#ffd23f'}" stroke-width="${L*.009}" stroke-linecap="round"/>`).join('');
+ if(d.away&&d.a)g+=d.a.map((p,i)=>dot(p,i?d.col.a:GK.a)).join('');
+ g+=d.h.map((p,i)=>dot(p,i?d.col.h:GK.h)).join('');
+ g+=`<circle cx="${px(d.ball.x,W)}" cy="${px(d.ball.y,L)}" r="${r*.6}" fill="#fff" stroke="#111" stroke-width="${r*.14}"/>`;
+ return`<svg class="th" viewBox="0 0 ${W} ${L}" aria-hidden="true">${g}</svg>`;
+}
 const fmtTime=t=>{const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function renderPlans(){
  const only=$('#pfav').checked;
  const arr=plans.filter(p=>!only||p.fav).sort((a,b)=>(b.fav-a.fav)||(b.ts-a.ts));
  $('#pn').placeholder=`战术${plans.length+1}`;
- $('#plans').innerHTML=arr.length?arr.map(p=>`<div class="pl"><button class="star" data-fav="${p.id}" aria-pressed="${!!p.fav}" aria-label="设为最爱">${p.fav?'★':'☆'}</button><input data-rn="${p.id}" id="rn-${p.id}" value="${esc(p.name)}" maxlength="20" aria-label="战术名称"><div class="meta">${FMT[p.data.fmt]?.label||''} · ${esc(p.data.form.h)} · ${fmtTime(p.ts)}</div><div class="pb"><button data-load="${p.id}">载入</button><button data-upd="${p.id}" title="用当前画面覆盖">覆盖</button><button data-delp="${p.id}" class="${delArm===p.id?'warn':''}">${delArm===p.id?'确认删除':'删除'}</button></div></div>`).join('')
+ $('#plans').innerHTML=arr.length?arr.map(p=>`<div class="pl">${thumb(p.data)}<div class="pi"><button class="star" data-fav="${p.id}" aria-pressed="${!!p.fav}" aria-label="设为最爱">${p.fav?'★':'☆'}</button><input data-rn="${p.id}" id="rn-${p.id}" value="${esc(p.name)}" maxlength="20" aria-label="战术名称"></div><div class="meta">${FMT[p.data.fmt]?.label||''} · ${esc(p.data.form.h)} · ${fmtTime(p.ts)}</div><div class="pb"><button data-load="${p.id}">载入</button><button data-upd="${p.id}" title="用当前画面覆盖">覆盖</button><button data-delp="${p.id}" class="${delArm===p.id?'warn':''}">${delArm===p.id?'确认删除':'删除'}</button></div></div>`).join('')
   :`<p class="note">${only?'还没有设为最爱的战术。':'还没有保存的战术。排好阵型后，取个名字按“保存”。'}</p>`;
 }
 $('#psave').addEventListener('click',()=>{
@@ -404,7 +510,9 @@ $('#plans').addEventListener('click',e=>{
  delArm=null;savePlans();renderPlans();
 });
 $('#plans').addEventListener('change',e=>{const id=e.target.dataset.rn,p=plans.find(x=>x.id===id);if(p){p.name=e.target.value.trim()||p.name;savePlans();renderPlans()}});
-$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){state=JSON.parse(h);full()}});
+$('#undo').addEventListener('click',()=>{const h=hist.pop();if(!h)return;fut.push(JSON.stringify(state));state=JSON.parse(h);tac='';full()});
+$('#redo').addEventListener('click',()=>{const f=fut.pop();if(!f)return;hist.push(JSON.stringify(state));state=JSON.parse(f);tac='';full()});
+$('#zrst').addEventListener('click',resetView);
 $('#clr').addEventListener('click',()=>{if(!state.lines.length)return;push();state.lines=[];drawLines();save()});
 $('#rst').addEventListener('click',()=>{push();state.h=side('h',state.form.h,state.h);state.a=side('a',state.form.a,state.a);state.ball={x:.5,y:.5};drawPlayers();save()});
 for(const s of['h','a'])$('#c'+s).addEventListener('input',e=>{state.col[s]=e.target.value;drawPlayers();if(tab===s)list();save()});
@@ -417,7 +525,10 @@ for(const id of['#start','#bench']){
 $('#bench').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;push();state.bench[tab].splice(+d.dataset.del,1);list();save()});
 $('#add').addEventListener('click',()=>{push();const nums=[...state[tab],...state.bench[tab]].map(p=>+p.num||0);state.bench[tab].push({num:Math.max(0,...nums)+1,name:'',pos:'中场',note:''});list();save()});
 document.addEventListener('keydown',e=>{
- if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();$('#undo').click()}
+ if(/INPUT|SELECT/.test(e.target.tagName))return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();$('#undo').click()}
+ if(mod&&((k==='z'&&e.shiftKey)||k==='y')){e.preventDefault();$('#redo').click()}
  if(e.key==='Escape'&&narrow()){setPanel('L',false);setPanel('R',false)}
 });
 
@@ -430,6 +541,9 @@ const start=d=>{
  full();
 };
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
