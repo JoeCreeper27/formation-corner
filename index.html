@@ -71,6 +71,10 @@ button:disabled:hover{border-color:var(--line)}
 .bar button:disabled:hover{border-color:rgba(255,255,255,.18)}
 button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .seg button{flex:1 1 auto;padding:0 10px;white-space:nowrap}
+#lcol button{flex:0 0 auto;min-width:46px;justify-content:center}
+#lcol .dot{width:20px;height:20px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 2px rgba(0,0,0,.22);display:block}
+.cl{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.cl input[type=color]{width:54px;height:34px;padding:0;border:1px solid var(--ln);border-radius:8px;background:none}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .row button{flex:1 1 auto}
 :focus-visible{outline:3px solid #f2c230;outline-offset:2px}
@@ -120,6 +124,10 @@ svg#pitch.pen{cursor:crosshair}
   <section><div class="ph"><h2 id="t-lang">语言 / Language</h2><button id="hide" aria-label="收起设置">收起</button></div>
    <div class="seg" id="lang"><button data-l="zh">中文</button><button data-l="en">English</button></div>
   </section>
+  <section><h2 id="t-lcol">线条颜色</h2>
+   <div class="seg" id="lcol"></div>
+   <label class="cl"><span id="t-lcx">自定义</span><input type="color" id="lcx" value="#ff5c8a"></label>
+  </section>
   <section><h2 id="t-plans">我的战术</h2>
    <div class="pf"><input id="pn" maxlength="20" placeholder="战术名称" aria-label="战术名称"><button id="psave">保存</button></div>
    <label class="chk"><input type="checkbox" id="pfav"> <span id="t-fav">只看最爱</span></label>
@@ -150,7 +158,7 @@ svg#pitch.pen{cursor:crosshair}
    <button id="togR" aria-pressed="false">名单</button>
   </div>
   <div class="bar tools" id="tool" role="group" aria-label="画笔工具">
-   <button data-t="move"><span class="lb">移动</span></button><button data-t="run"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#fff"/></svg><span class="lb">跑位</span></button><button data-t="pass"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.4 2.6"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#ffd23f"/></svg><span class="lb">传球</span></button><button data-t="pen"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 11c2.2-5.5 4-1 5.5-1S12 14 14 10s3.5-4.5 8-5.6" stroke="#ff5c8a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="lb">画笔</span></button>
+   <button data-t="move"><span class="lb">移动</span></button><button data-t="run"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#fff"/></svg><span class="lb">跑位</span></button><button data-t="pass"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 8h12" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.4 2.6"/><path d="M15 4.4 21.5 8 15 11.6Z" fill="#ffd23f"/></svg><span class="lb">传球</span></button><button data-t="dribble"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M3.5 8q2.2-4 4.4 0t4.4 0 4.4 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 4.4 23.5 8 17 11.6Z" fill="#fff"/></svg><span class="lb">盘带</span></button><button data-t="circle"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><circle cx="13" cy="8" r="5" fill="#ff5c8a" fill-opacity=".18" stroke="#ff5c8a" stroke-width="2"/></svg><span class="lb">圆圈</span></button><button data-t="zone"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><rect x="5" y="3.5" width="16" height="9" rx="1.5" fill="#ffd23f" fill-opacity=".3" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg><span class="lb">区域</span></button><button data-t="pen"><svg class="ic" viewBox="0 0 26 16" aria-hidden="true"><rect width="26" height="16" rx="4" fill="#1b5428"/><path d="M4 11c2.2-5.5 4-1 5.5-1S12 14 14 10s3.5-4.5 8-5.6" stroke="#ff5c8a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="lb">画笔</span></button>
   </div>
   <div class="bar">
    <button id="undo">撤销</button><button id="redo">重做</button><button id="clr">清除</button><button id="zrst" hidden>复位视角</button>
@@ -180,13 +188,14 @@ const FMT={
 };
 
 /* ---------- 中英文 ---------- */
-const LKEY='tactics-lang';
+const LKEY='tactics-lang',CKEY='tactics-col';
 let lang=(()=>{try{const v=localStorage.getItem(LKEY);if(v==='zh'||v==='en')return v}catch{}
  return /^zh/i.test(navigator.language||'')?'zh':'en'})();
 const LANG={
  zh:{title:'足球战术板',sub:'排兵布阵，画跑位和传球，从名单拖人上场。',
   settings:'设置',squad:'名单',undo:'撤销',redo:'重做',clr:'清除',zrst:'复位视角',
-  move:'移动',run:'跑位',pass:'传球',pen:'画笔',close:'收起',
+  move:'移动',run:'跑位',pass:'传球',pen:'画笔',close:'收起',dribble:'盘带',circle:'圆圈',zone:'区域',
+  lcol:'线条颜色',colDef:'默认',colCustom:'自定义',
   lang:'语言 / Language',plans:'我的战术',fmt:'赛制',form:'阵型',kit:'球衣颜色',bk:'备份',
   fh:'我方阵型',fa:'对手阵型',sa:'显示对手',rst:'重置站位',ch:'我方',ca:'对手',
   fav:'只看最爱',save:'保存',planName:'战术名称',load:'载入',upd:'覆盖',del:'删除',delOk:'确认删除',
@@ -198,7 +207,10 @@ const LANG={
   bknote:'把球队、名单和「我的战术」存成一个 JSON 文件。资料只存在这台装置的浏览器里，换手机或清缓存前先导出。',
   fmt5:'5人制',fmt7:'7人制',fmt8:'8人制',fmt11:'11人制',
   build:'组织推进',attack:'进攻手段',defend:'防守转换',
-  hMove:'移动模式：拖动球员和足球，点一下线条可删除；两指可缩放球场。',
+  hMove:'移动模式：拖动球员和足球；拖线条中段可弯曲，拖圆圈或区域可移动，点一下删除；两指可缩放球场。',
+  hDribble:'盘带：从球员脚下拉一条波浪线，表示带球推进。',
+  hCircle:'圆圈：从中心往外拉，圈出重点球员或区域；圈在球员身上会跟着他走。',
+  hZone:'区域：拉出一块半透明范围，标示肩部、防守高度或要占的空间。',
   hRun:'跑位线：在球场上拖出白色实线箭头。',
   hPass:'传球线：在球场上拖出黄色虚线箭头。',
   hPen:'画笔：随手画给大家讨论，不会保存；用「清除」一起清掉。',
@@ -209,7 +221,8 @@ const LANG={
   tName:t=>t.name,tSub:t=>t.sub,tTip:t=>t.tip},
  en:{title:'Football Tactics Board',sub:'Set up formations, draw runs and passes, drag players on from the squad.',
   settings:'Settings',squad:'Squad',undo:'Undo',redo:'Redo',clr:'Clear',zrst:'Reset view',
-  move:'Move',run:'Run',pass:'Pass',pen:'Doodle',close:'Close',
+  move:'Move',run:'Run',pass:'Pass',pen:'Doodle',close:'Close',dribble:'Dribble',circle:'Circle',zone:'Zone',
+  lcol:'Line colour',colDef:'Default',colCustom:'Custom',
   lang:'语言 / Language',plans:'My tactics',fmt:'Format',form:'Formation',kit:'Kit colours',bk:'Backup',
   fh:'Our formation',fa:'Opponent formation',sa:'Show opponent',rst:'Reset positions',ch:'Us',ca:'Opponent',
   fav:'Favourites only',save:'Save',planName:'Tactic name',load:'Load',upd:'Overwrite',del:'Delete',delOk:'Confirm',
@@ -221,7 +234,10 @@ const LANG={
   bknote:'Export your team, squad and all saved tactics as one JSON file. Data lives only in this browser — export before switching phones or clearing data.',
   fmt5:'5-a-side',fmt7:'7-a-side',fmt8:'8-a-side',fmt11:'11-a-side',
   build:'Build-up',attack:'Attacking',defend:'Defending',
-  hMove:'Move mode: drag players and the ball; tap a line to delete it; pinch to zoom.',
+  hMove:'Move mode: drag players and the ball; drag the middle of a line to curve it, drag a circle or zone to move it, tap to delete; pinch to zoom.',
+  hDribble:'Dribble: drag a wavy line from a player to show him carrying the ball.',
+  hCircle:'Circle: drag out from the centre to highlight a player or an area; a circle on a player follows him.',
+  hZone:'Zone: drag out a translucent area to mark half-spaces, defensive height or space to occupy.',
   hRun:'Run: drag on the pitch to draw a solid white arrow.',
   hPass:'Pass: drag on the pitch to draw a dashed yellow arrow.',
   hPen:'Doodle: sketch freely for discussion. Not saved — press Clear to wipe it.',
@@ -270,6 +286,10 @@ const TAC=[
 ];
 const $=s=>document.querySelector(s),svg=$('#pitch'),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let shp=null;
+let drawCol=(()=>{try{return localStorage.getItem(CKEY)||null}catch{return null}})();
+const HINT={move:'hMove',run:'hRun',pass:'hPass',pen:'hPen',dribble:'hDribble',circle:'hCircle',zone:'hZone'};
+const PAL=['#ffffff','#ffd23f','#ff5c8a','#4da3ff','#5ad67d'];
 let state,tool='move',tab='h',tac='',hist=[],fut=[],drag=null,draft=null,sub=null,picked=null,sketch=[],stroke=null,plans=[],delArm=null;
 const ptrs=new Map();let pinch=null,view={s:1,x:.5,y:.5};
 const PKEY='tactics-plans-v1';
@@ -338,8 +358,7 @@ const resetView=()=>{view={s:1,x:.5,y:.5};applyView()};
 function renderAll(){
  const c=FMT[state.fmt];
  applyView();
- const mk=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`;
- svg.innerHTML=`<defs>${mk('mrun','#fff')}${mk('mpass','#ffd23f')}</defs>${markings(c)}<g id="ln"></g><g id="pl"></g><g id="sk" pointer-events="none"></g>`;
+ svg.innerHTML=`${markings(c)}<g id="ln"></g><g id="pl"></g><g id="sk" pointer-events="none"></g>`;
  drawLines();drawPlayers();drawSketch();
 }
 function drawSketch(){
@@ -347,12 +366,57 @@ function drawSketch(){
  clrBtn();
  $('#sk').innerHTML=sketch.map(s=>`<path d="M${s.map(p=>`${(p.x*W).toFixed(2)} ${(p.y*L).toFixed(2)}`).join('L')}" fill="none" stroke="#ff5c8a" stroke-width="${L*.007}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
 }
-function lineSvg(l,i){
- const{W,L}=FMT[state.fmt],sw=L*.007,run=l.t==='run';
- const a=`x1="${l.x1*W}" y1="${l.y1*L}" x2="${l.x2*W}" y2="${l.y2*L}"`;
- return`<g ${i>=0?`data-l="${i}"`:''}><line ${a} stroke="transparent" stroke-width="${sw*6}"/><line ${a} stroke="${run?'#fff':'#ffd23f'}" stroke-width="${sw}" stroke-linecap="round" ${run?'':`stroke-dasharray="${sw*2.4} ${sw*1.8}"`} marker-end="url(#m${l.t})"/></g>`;
+const COLD={run:'#fff',pass:'#ffd23f',dribble:'#fff',circle:'#ff5c8a',zone:'#ffd23f'};
+const colOf=l=>l.col||COLD[l.t]||'#fff';
+const mkId=c=>'m'+c.replace(/[^0-9a-f]/gi,'').toLowerCase();
+const ARROW=new Set(['run','pass','dribble']);
+// 端点（SVG 用户单位就是米）
+const pts=l=>{const{W,L}=FMT[state.fmt];return[{x:l.x1*W,y:l.y1*L},{x:l.x2*W,y:l.y2*L}]};
+// 弯曲：c 是曲线中点相对弦的垂直偏移（米），控制点取 2c
+function ctrlPt(a,b,c){
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+ return{x:(a.x+b.x)/2-dy/len*2*c,y:(a.y+b.y)/2+dx/len*2*c};
 }
-function drawLines(){syncAnchors();clrBtn();$('#ln').innerHTML=state.lines.map(lineSvg).join('')+(draft?lineSvg(draft,-1):'')}
+const fx=n=>n.toFixed(2);
+function linePath(a,b,c){
+ if(!c)return`M${fx(a.x)} ${fx(a.y)}L${fx(b.x)} ${fx(b.y)}`;
+ const C=ctrlPt(a,b,c);return`M${fx(a.x)} ${fx(a.y)}Q${fx(C.x)} ${fx(C.y)} ${fx(b.x)} ${fx(b.y)}`;
+}
+// 盘带：沿着（可能弯曲的）路径画波浪，两端收敛成直线好接箭头
+function wavePath(a,b,c,amp){
+ const C=ctrlPt(a,b,c),N=56,len=Math.hypot(b.x-a.x,b.y-a.y),waves=Math.max(2,Math.round(len/(amp*5)));
+ let d='';
+ for(let i=0;i<=N;i++){
+  const t=i/N,u=1-t;
+  const x=u*u*a.x+2*u*t*C.x+t*t*b.x,y=u*u*a.y+2*u*t*C.y+t*t*b.y;
+  const tx=2*u*(C.x-a.x)+2*t*(b.x-C.x),ty=2*u*(C.y-a.y)+2*t*(b.y-C.y),m=Math.hypot(tx,ty)||1;
+  const off=amp*Math.sin(Math.PI*t)*Math.sin(2*Math.PI*waves*t);
+  d+=(i?'L':'M')+fx(x-ty/m*off)+' '+fx(y+tx/m*off);
+ }
+ return d;
+}
+function lineSvg(l,i){
+ const{W,L}=FMT[state.fmt],sw=L*.007,col=colOf(l),tag=i>=0?` data-l="${i}"`:'';
+ const[a,b]=pts(l);
+ if(l.t==='circle'){
+  const r=Math.max(L*.015,Math.hypot(b.x-a.x,b.y-a.y));
+  return`<g${tag}><circle cx="${fx(a.x)}" cy="${fx(a.y)}" r="${fx(r)}" fill="none" stroke="transparent" stroke-width="${sw*6}"/><circle cx="${fx(a.x)}" cy="${fx(a.y)}" r="${fx(r)}" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-width="${sw}" pointer-events="none"/></g>`;
+ }
+ if(l.t==='zone'){
+  const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(b.x-a.x),h=Math.abs(b.y-a.y);
+  const R=`x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="${fx(sw)}"`;
+  return`<g${tag}><rect ${R} fill="none" stroke="transparent" stroke-width="${sw*6}"/><rect ${R} fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="${sw*.8}" stroke-dasharray="${sw*2.4} ${sw*1.8}" pointer-events="none"/></g>`;
+ }
+ const d=l.t==='dribble'?wavePath(a,b,l.c||0,sw*1.6):linePath(a,b,l.c||0);
+ const hit=linePath(a,b,l.c||0);
+ const dash=l.t==='pass'?` stroke-dasharray="${sw*2.4} ${sw*1.8}"`:'';
+ return`<g${tag}><path d="${hit}" fill="none" stroke="transparent" stroke-width="${sw*6}"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash} marker-end="url(#${mkId(col)})"/></g>`;
+}
+function markers(){
+ const cols=new Set(state.lines.concat(draft?[draft]:[]).filter(l=>ARROW.has(l.t)).map(colOf));
+ return`<defs>${[...cols].map(c=>`<marker id="${mkId(c)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+}
+function drawLines(){syncAnchors();clrBtn();$('#ln').innerHTML=markers()+state.lines.map(lineSvg).join('')+(draft?lineSvg(draft,-1):'')}
 function drawPlayers(){
  syncAnchors();
  const{W,L}=FMT[state.fmt],r=L*.024;
@@ -386,6 +450,8 @@ function controls(){
  $('#fa').disabled=!state.away;$('#sa').checked=state.away;
  $('#ch').value=state.col.h;$('#ca').value=state.col.a;
  document.querySelectorAll('#tool button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
+ $('#lcol').innerHTML=`<button data-c="" aria-pressed="${!drawCol}">${T('colDef')}</button>`+
+  PAL.map(c=>`<button data-c="${c}" aria-pressed="${drawCol===c}" aria-label="${c}" style="--sw:${c}"><span class="dot"></span></button>`).join('');
  document.querySelectorAll('#tab button').forEach(b=>{
   b.setAttribute('aria-pressed',b.dataset.s===tab);
   b.textContent=T(b.dataset.s==='h'?'ch':'ca');
@@ -400,17 +466,20 @@ function applyLang(){
  set('t-title','title');set('t-sub','sub');set('t-lang','lang');set('t-plans','plans');
  set('t-fmt','fmt');set('t-form','form');set('t-kit','kit');set('t-bk','bk');
  set('t-fh','fh');set('t-fa','fa');set('t-sa','sa');set('t-ch','ch');set('t-ca','ca');
- set('t-fav','fav');set('t-squad','squadH');set('t-tn','tn');set('t-start','starters');set('t-bench','bench');
+ set('t-lcol','lcol');set('t-lcx','colCustom');set('t-fav','fav');set('t-squad','squadH');set('t-tn','tn');set('t-start','starters');set('t-bench','bench');
  set('t-note','note');set('t-bknote','bknote');
  set('togL','settings');set('togR','squad');set('undo','undo');set('redo','redo');
  set('clr','clr');set('zrst','zrst');set('hide','close');set('hideR','close');
  set('rst','rst');set('psave','save');set('add','addSub');set('expJ','expJ');set('impJ','impJ');
  document.querySelectorAll('#tool button').forEach(b=>{const l=b.querySelector('.lb');if(l)l.textContent=T(b.dataset.t)});
  $('#lang').innerHTML=['zh','en'].map(l=>`<button data-l="${l}" aria-pressed="${l===lang}">${l==='zh'?'中文':'English'}</button>`).join('');
- $('#hint').textContent=T({move:'hMove',run:'hRun',pass:'hPass',pen:'hPen'}[tool]);
+ $('#hint').textContent=T(HINT[tool]);
  syncTeamNames();
  renderPlans();full();
 }
+const setCol=c=>{drawCol=c||null;try{c?localStorage.setItem(CKEY,c):localStorage.removeItem(CKEY)}catch{}controls()};
+$('#lcol').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)});
+$('#lcx').addEventListener('input',e=>setCol(e.target.value));
 $('#lang').addEventListener('click',e=>{
  const l=e.target.closest('button')?.dataset.l;
  if(!l||l===lang)return;
@@ -444,6 +513,8 @@ function bind(x,y){
 // 把锚点算回缓存坐标，之后画线、缩略图、导出都照旧用 x1..y2
 function syncAnchors(){
  for(const l of state.lines){
+  if(l.t==='zone')continue;
+  if(l.t==='circle'){const a=pick(l.ka);if(a){l.x2+=a.x-l.x1;l.y2+=a.y-l.y1;l.x1=a.x;l.y1=a.y}continue}
   const a=pick(l.ka);if(a){l.x1=a.x;l.y1=a.y}
   const b=pick(l.kb);if(b){l.x2=b.x;l.y2=b.y}
  }
@@ -451,7 +522,7 @@ function syncAnchors(){
 }
 // 给还没锚定的端点补锚：旧存档载入后也能连动，且因为存的是偏移，画面不会变
 function rebindAll(){
- for(const l of state.lines){if(!l.ka)l.ka=bind(l.x1,l.y1);if(!l.kb)l.kb=bind(l.x2,l.y2)}
+ for(const l of state.lines){if(l.t==='zone')continue;if(!l.ka)l.ka=bind(l.x1,l.y1);if(l.t!=='circle'&&!l.kb)l.kb=bind(l.x2,l.y2)}
  if(!state.ball.k){const b=bind(state.ball.x,state.ball.y);if(b)Object.assign(state.ball,b)}
 }
 const unbindBall=()=>{delete state.ball.k;delete state.ball.dx;delete state.ball.dy};
@@ -464,6 +535,7 @@ function syncBallEl(){
 function cancelAct(){
  if(stroke){sketch.pop();stroke=null;drawSketch()}
  if(drag)drag=null;
+ if(shp)shp=null;
  if(draft){draft=null;drawLines()}
 }
 function startPinch(){
@@ -477,14 +549,18 @@ svg.addEventListener('pointerdown',e=>{
  const p=pt(e);
  if(tool==='move'){
   const l=e.target.closest('[data-l]');
-  if(l){push();state.lines.splice(+l.dataset.l,1);drawLines();save();return}
+  if(l){
+   const i=+l.dataset.l,sh=state.lines[i];
+   shp={i,sh,p0:{x1:sh.x1,y1:sh.y1,x2:sh.x2,y2:sh.y2},start:p,cx:e.clientX,cy:e.clientY,moved:false,pushed:false};
+   svg.setPointerCapture(e.pointerId);e.preventDefault();return;
+  }
   const t=e.target.closest('[data-k]');if(!t)return;
   if(picked){if(t.dataset.k[0]===tab)doSwap(picked,obj(t.dataset.k));picked=null;list();e.preventDefault();return}
   push();const k=t.dataset.k,o=obj(k);
   if(k==='ball')unbindBall();
   drag={el:t,o,k,dx:o.x-p.x,dy:o.y-p.y};t.parentNode.appendChild(t);
  }else if(tool==='pen'){stroke=[p];sketch.push(stroke);drawSketch()}
- else draft={t:tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+ else{const x=clamp(p.x),y=clamp(p.y);draft={t:tool,x1:x,y1:y,x2:x,y2:y};if(drawCol)draft.col=drawCol}
  svg.setPointerCapture(e.pointerId);e.preventDefault();
 });
 svg.addEventListener('pointermove',e=>{
@@ -497,6 +573,27 @@ svg.addEventListener('pointermove',e=>{
   applyView();e.preventDefault();return;
  }
  if(stroke){stroke.push(pt(e));drawSketch();return}
+ if(shp){
+  if(!shp.moved&&Math.hypot(e.clientX-shp.cx,e.clientY-shp.cy)<6)return;
+  if(!shp.pushed){push();shp.pushed=true}
+  shp.moved=true;
+  const q=pt(e),{W,L}=FMT[state.fmt],sh=shp.sh,o=shp.p0;
+  if(sh.t==='circle'||sh.t==='zone'){
+   // 整块平移，夹住让它不会被拖出场外变形
+   let dx=q.x-shp.start.x,dy=q.y-shp.start.y;
+   dx=Math.max(-Math.min(o.x1,o.x2),Math.min(1-Math.max(o.x1,o.x2),dx));
+   dy=Math.max(-Math.min(o.y1,o.y2),Math.min(1-Math.max(o.y1,o.y2),dy));
+   sh.x1=o.x1+dx;sh.y1=o.y1+dy;sh.x2=o.x2+dx;sh.y2=o.y2+dy;
+   delete sh.ka;delete sh.kb;
+  }else{
+   // 弯曲：c = 指针相对弦中点的垂直分量（米），和 ctrlPt 用同一个法向
+   const ax=sh.x1*W,ay=sh.y1*L,bx=sh.x2*W,by=sh.y2*L;
+   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1;
+   const c=((q.y*L-(ay+by)/2)*dx-(q.x*W-(ax+bx)/2)*dy)/len;
+   sh.c=Math.max(-len*.8,Math.min(len*.8,c));
+  }
+  drawLines();e.preventDefault();return;
+ }
  if(!drag&&!draft)return;
  const p=pt(e),{W,L}=FMT[state.fmt];
  if(drag){
@@ -508,6 +605,10 @@ svg.addEventListener('pointermove',e=>{
 });
 const end=()=>{
  stroke=null;
+ if(shp){
+  if(!shp.moved){push();state.lines.splice(shp.i,1)}
+  shp=null;drawLines();save();
+ }
  if(drag){
   if(drag.k==='ball'){const b=bind(state.ball.x,state.ball.y);if(b)Object.assign(state.ball,b)}
   drag=null;drawPlayers();drawLines();save();
@@ -515,7 +616,10 @@ const end=()=>{
  if(draft){const{W,L}=FMT[state.fmt],d=Math.hypot((draft.x2-draft.x1)*W,(draft.y2-draft.y1)*L);
   if(d>L*.03){
    push();
-   draft.ka=bind(draft.x1,draft.y1);draft.kb=bind(draft.x2,draft.y2);  // 画在谁脚下就绑谁
+   if(draft.t!=='zone'){
+    draft.ka=bind(draft.x1,draft.y1);                                 // 画在谁脚下就绑谁
+    if(draft.t!=='circle')draft.kb=bind(draft.x2,draft.y2);           // 圆圈只绑圆心，整个圆跟着走
+   }
    state.lines.push(draft);save();
   }
   draft=null;drawLines()}
@@ -609,7 +713,7 @@ $('#tac').addEventListener('click',e=>{
 $('#cat').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.cat;if(k){cat=k;controls()}});
 $('#tool').addEventListener('click',e=>{
  const t=e.target.closest('button')?.dataset.t;if(!t)return;tool=t;svg.setAttribute('class',t==='move'?'move':t==='pen'?'pen':'draw');
- $('#hint').textContent=T({move:'hMove',run:'hRun',pass:'hPass',pen:'hPen'}[t]);controls();
+ $('#hint').textContent=T(HINT[t]);controls();
 });
 $('#clr').addEventListener('click',()=>{
  const hadLines=state.lines.length,hadSketch=sketch.length;
@@ -651,7 +755,13 @@ function thumb(d){
  const{W,L}=c,r=L*.042,px=(v,m)=>(v*m).toFixed(1);
  const dot=(p,f)=>`<circle cx="${px(p.x,W)}" cy="${px(p.y,L)}" r="${r}" fill="${f}"/>`;
  let g=`<rect width="${W}" height="${L}" fill="#2b8140"/><g stroke="#fff" stroke-opacity=".5" stroke-width="${L*.008}" fill="none"><rect x="0" y="0" width="${W}" height="${L}"/><line x1="0" y1="${L/2}" x2="${W}" y2="${L/2}"/><circle cx="${W/2}" cy="${L/2}" r="${c.circle}"/></g>`;
- g+=(d.lines||[]).map(l=>`<line x1="${px(l.x1,W)}" y1="${px(l.y1,L)}" x2="${px(l.x2,W)}" y2="${px(l.y2,L)}" stroke="${l.t==='run'?'#fff':'#ffd23f'}" stroke-width="${L*.009}" stroke-linecap="round"/>`).join('');
+ const tcol=l=>l.col||{run:'#fff',pass:'#ffd23f',dribble:'#fff',circle:'#ff5c8a',zone:'#ffd23f'}[l.t]||'#fff';
+ g+=(d.lines||[]).map(l=>{
+  const c=tcol(l),x1=+px(l.x1,W),y1=+px(l.y1,L),x2=+px(l.x2,W),y2=+px(l.y2,L);
+  if(l.t==='circle')return`<circle cx="${x1}" cy="${y1}" r="${Math.hypot(x2-x1,y2-y1).toFixed(1)}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="${L*.008}"/>`;
+  if(l.t==='zone')return`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1).toFixed(1)}" height="${Math.abs(y2-y1).toFixed(1)}" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="${L*.007}"/>`;
+  return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${L*.009}" stroke-linecap="round"/>`;
+ }).join('');
  if(d.away&&d.a)g+=d.a.map((p,i)=>dot(p,i?d.col.a:GK.a)).join('');
  g+=d.h.map((p,i)=>dot(p,i?d.col.h:GK.h)).join('');
  g+=`<circle cx="${px(d.ball.x,W)}" cy="${px(d.ball.y,L)}" r="${r*.6}" fill="#fff" stroke="#111" stroke-width="${r*.14}"/>`;
